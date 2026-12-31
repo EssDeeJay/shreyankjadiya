@@ -31,7 +31,7 @@ One family: Mona Sans, a variable font with weight and width axes. Headings are 
 - `src/components/stack/scene.ts` builds the object, lights and camera with three.js. No models or textures are downloaded, apart from the screenshot on the display.
 - `src/components/stack/stack-story.tsx` connects it to the page: which layer is open, and where the labels go.
 - three.js loads after the page is ready. Until then `public/stack.webp` shows. Devices without a graphics card keep a still image, `public/stack-open.webp`, and never download three.js.
-- It stops drawing when it's off screen.
+- It stops drawing when it's off screen, and lowers its resolution on slower graphics hardware.
 - The layer names and text live in `src/data/profile.ts`, in the same order as the scene.
 
 ## Motion

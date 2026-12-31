@@ -393,8 +393,11 @@ export function createStackScene({
   let frame = 0;
   let last = 0;
   let clock = 0;
-  let slowFrames = 0;
-  let drawnFrames = 0;
+  let idle = false;
+  let drawn = 0;
+  let counted = 0;
+  let total = 0;
+  let detail = 1;
 
   const restY = (index: number) => {
     const slot = (LAYER_COUNT - 1) / 2 - index;
@@ -404,16 +407,33 @@ export function createStackScene({
     return slot * 0.98 + (index < focused ? 3.3 : 0);
   };
 
+  /**
+   * Lower the resolution until the animation is smooth. If it's still far too
+   * slow at the lowest setting, hand over to the still image. The first frames
+   * compile shaders, and gaps over 400ms are a background tab, so neither count.
+   */
+  function watchSpeed(gap: number) {
+    if (!last || idle || ++drawn < 8 || gap > 400) return;
+    total += gap;
+    if (++counted < 18) return;
+    const average = total / counted;
+    counted = total = 0;
+    if (average > 90 && detail < 0.6) {
+      visible = false;
+      onTooSlow?.();
+    } else if (average > 24 && detail > 0.55) {
+      detail -= 0.15;
+      resize();
+    }
+  }
+
   const anchorPoint = new THREE.Vector3();
   function render(time: number) {
     frame = 0;
-    // The first frames compile shaders, so they don't count.
-    if (last && ++drawnFrames > 6 && drawnFrames <= 60 && time - last > 90) slowFrames++;
-    if (slowFrames > 12 && onTooSlow) {
-      slowFrames = 0;
-      onTooSlow();
-      return;
-    }
+    // When only the gentle idle sway is left, half the frames are enough.
+    if (idle && time - last < 28) return request();
+    watchSpeed(time - last);
+    if (!visible) return;
     const delta = Math.min(0.05, last ? (time - last) / 1000 : 0.016);
     last = time;
     clock += delta;
@@ -462,6 +482,7 @@ export function createStackScene({
       }),
       now.open,
     );
+    idle = !moving;
     if (visible && (moving || !still)) request();
     else last = 0;
   }
@@ -474,7 +495,7 @@ export function createStackScene({
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (!width || !height) return;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, width < 800 ? 2 : 1.75));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, width < 800 ? 2 : 1.6) * detail);
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();

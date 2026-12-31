@@ -180,7 +180,7 @@
   }
   .stage canvas {
     opacity: 0;
-    transition: opacity 0.4s ease;
+    transition: opacity 0.15s linear;
   }
   [data-ready] .stage canvas {
     opacity: 1;
@@ -206,16 +206,20 @@
   }
   .stage-still {
     position: absolute;
-    top: 0;
+    top: 50%;
     left: 62%;
     width: 100vh;
     max-width: none;
     height: 100vh;
-    translate: -50% 0;
-    transition: opacity 0.4s ease;
+    translate: -50% -50%;
+    opacity: 0;
+  }
+  [data-placed] .stage-still {
+    opacity: 1;
   }
   [data-ready] .stage-still {
     opacity: 0;
+    transition: opacity 0.15s 0.1s linear;
   }
   .stage-lines {
     opacity: 0;
@@ -289,7 +293,7 @@
       padding-top: 6.5rem;
     }
     .stage-still {
-      top: 46%;
+      top: 76%;
       left: 50%;
       width: 52vh;
       height: 52vh;

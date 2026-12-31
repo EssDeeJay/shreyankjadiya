@@ -40,58 +40,64 @@ export function StackStory({
   useEffect(() => {
     const rootElement = root.current!;
     const canvasElement = canvas.current!;
-    const stageElement = canvasElement.parentElement!;
-    const labelItems = [...labels.current!.children] as HTMLElement[];
-    const lineItems = [...lines.current!.querySelectorAll("path")];
-    const dots = [...lines.current!.querySelectorAll("circle")];
-    const still3d = stageElement.querySelector("img")!;
-    const heroText = rootElement.querySelector<HTMLElement>("[data-hero-end]")!;
-    const intro = heroText.previousElementSibling!;
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const cleanups: Array<() => void> = [];
+    const labelList = labels.current!;
+    const lineLayer = lines.current!;
+    const stage = canvasElement.parentElement!;
+    const still = stage.querySelector("img")!;
+    const labelItems = [...labelList.children] as HTMLElement[];
+    const paths = [...lineLayer.querySelectorAll("path")];
+    const dots = [...lineLayer.querySelectorAll("circle")];
+    const buttons = rootElement.querySelector<HTMLElement>("[data-hero-end]")!;
+    const intro = buttons.previousElementSibling!;
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
     let scene: StackScene | undefined;
     let cancelled = false;
     let step = -1;
     let labelled = false;
 
-    /** Leave room for the labels on wide screens, and stack on narrow ones. */
-    function place() {
-      const width = canvasElement.clientWidth;
-      const height = canvasElement.clientHeight;
+    /** Where the object goes: shift from the centre, and size, for this step. */
+    function position(): [x: number, y: number, zoom: number] {
+      const width = stage.clientWidth;
+      const height = stage.clientHeight;
       const wide = width >= 1100;
       const fit = Math.min(1, ((wide ? 0.5 : 0.78) * width) / (0.63 * height));
       labelled = wide;
-      if (wide && step < 0) {
-        // Sit between the opening text and the labels.
-        const text = intro.getBoundingClientRect().right + 12;
-        const space = width - 280 - text;
-        const zoom = Math.min(1, space / (0.6 * height));
-        scene?.place((text + space / 2) / width - 0.5, 0, zoom);
-      } else if (wide) {
-        scene?.place(0.19, 0, fit);
-      } else if (step < 0) {
-        // Use whatever space is left under the opening text,
-        // or beside it, whichever lets the object be bigger.
-        const below = heroText.offsetTop + heroText.offsetHeight + 16;
-        const rows = Math.max(240, height - below - 16);
-        const belowZoom = Math.min(fit, rows / (0.88 * height));
-        const right = intro.getBoundingClientRect().right + 12;
-        const columns = width - 20 - right;
-        const besideZoom = Math.min(1, columns / (0.62 * height));
-        if (besideZoom > belowZoom)
-          scene?.place((right + columns / 2) / width - 0.5, 0, besideZoom);
-        else scene?.place(0, (below + rows / 2) / height - 0.5, belowZoom);
-      } else {
-        scene?.place(0, -0.16, fit);
+      if (step >= 0) return wide ? [0.19, 0, fit] : [0, -0.16, fit];
+
+      const right = intro.getBoundingClientRect().right + 12;
+      if (wide) {
+        // Between the opening text and the labels.
+        const space = width - 280 - right;
+        return [(right + space / 2) / width - 0.5, 0, Math.min(1, space / (0.6 * height))];
       }
+      // Beside the opening text or under it, whichever lets it be bigger.
+      const columns = width - 20 - right;
+      const beside = Math.min(1, columns / (0.62 * height));
+      const top = buttons.offsetTop + buttons.offsetHeight + 16;
+      const rows = Math.max(240, height - top - 16);
+      const below = Math.min(fit, rows / (0.88 * height));
+      return beside > below
+        ? [(right + columns / 2) / width - 0.5, 0, beside]
+        : [0, (top + rows / 2) / height - 0.5, below];
+    }
+
+    /** The still image and the 3D object share one position, so swapping is invisible. */
+    function place() {
+      const [x, y, zoom] = position();
+      still.style.left = `${(x + 0.5) * 100}%`;
+      still.style.top = `${(y + 0.5) * 100}%`;
+      still.style.width = still.style.height = `${zoom * stage.clientHeight}px`;
+      scene?.place(x, y, zoom);
     }
 
     function showStill() {
-      still3d.src = "/stack-open.webp";
+      scene?.dispose();
+      scene = undefined;
+      still.src = "/stack-open.webp";
       delete rootElement.dataset.ready;
-      labels.current!.style.visibility = "hidden";
-      lines.current!.style.opacity = "0";
-      labelled = false;
+      labelList.style.visibility = "hidden";
+      lineLayer.style.opacity = "0";
     }
 
     async function start() {
@@ -110,20 +116,16 @@ export function StackStory({
       scene = createStackScene({
         canvas: canvasElement,
         screenTexture: screen,
-        still,
-        onTooSlow() {
-          scene?.dispose();
-          scene = undefined;
-          showStill();
-        },
+        still: calm,
+        onTooSlow: showStill,
         onFrame(anchors, opened) {
           const show = labelled && step < 0 ? Math.max(0, opened * 4 - 3) : 0;
-          labels.current!.style.opacity = lines.current!.style.opacity = String(show);
-          labels.current!.style.visibility = show ? "visible" : "hidden";
+          labelList.style.opacity = lineLayer.style.opacity = String(show);
+          labelList.style.visibility = show ? "visible" : "hidden";
           if (!show) return;
           const column = Math.max(...anchors.map((anchor) => anchor.x)) + 54;
           anchors.forEach(({ x, y }, i) => {
-            lineItems[i].setAttribute("d", `M${x + 6} ${y}H${column - 12}`);
+            paths[i].setAttribute("d", `M${x + 6} ${y}H${column - 12}`);
             dots[i].setAttribute("cx", String(x + 4));
             dots[i].setAttribute("cy", String(y));
             labelItems[i].style.transform = `translate(${column}px, ${y}px) translateY(-50%)`;
@@ -131,63 +133,63 @@ export function StackStory({
         },
       });
       place();
+      scene.focus(step);
       rootElement.dataset.ready = "true";
-      if (!still) setTimeout(() => scene?.assemble(false), 450);
-
-      const sizes = new ResizeObserver(() => {
-        scene?.resize();
-        place();
-      });
-      sizes.observe(canvasElement);
-
-      const onScreen = new IntersectionObserver(([entry]) =>
-        scene?.setVisible(entry.isIntersecting),
-      );
-      onScreen.observe(rootElement);
-
-      // Whatever crosses the middle of the window is being read.
-      const reading = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (!entry.isIntersecting) continue;
-            step = Number((entry.target as HTMLElement).dataset.step);
-            stageElement.toggleAttribute("data-reading", step >= 0);
-            scene?.focus(step);
-            place();
-          }
-        },
-        { rootMargin: "-50% 0px -50% 0px" },
-      );
-      rootElement
-        .querySelectorAll("[data-step]")
-        .forEach((element) => reading.observe(element));
-
-      const onPointer = (event: PointerEvent) => {
-        if (event.pointerType === "mouse")
-          scene?.pointer(
-            (event.clientX / innerWidth) * 2 - 1,
-            (event.clientY / innerHeight) * 2 - 1,
-          );
-      };
-      if (!still) addEventListener("pointermove", onPointer, { passive: true });
-
-      cleanups.push(
-        () => sizes.disconnect(),
-        () => onScreen.disconnect(),
-        () => reading.disconnect(),
-        () => removeEventListener("pointermove", onPointer),
-      );
+      if (!calm) setTimeout(() => scene?.assemble(false), 350);
     }
 
-    // Text and images first. If WebGL isn't available, the still image stays.
+    const sizes = new ResizeObserver(() => {
+      scene?.resize();
+      place();
+    });
+    sizes.observe(stage);
+
+    const onScreen = new IntersectionObserver(([entry]) =>
+      scene?.setVisible(entry.isIntersecting),
+    );
+    onScreen.observe(rootElement);
+
+    // Whatever crosses the middle of the window is being read.
+    const reading = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          step = Number((entry.target as HTMLElement).dataset.step);
+          stage.toggleAttribute("data-reading", step >= 0);
+          scene?.focus(step);
+          place();
+        }
+      },
+      { rootMargin: "-50% 0px -50% 0px" },
+    );
+    rootElement
+      .querySelectorAll("[data-step]")
+      .forEach((element) => reading.observe(element));
+
+    const onPointer = (event: PointerEvent) => {
+      if (event.pointerType === "mouse")
+        scene?.pointer(
+          (event.clientX / innerWidth) * 2 - 1,
+          (event.clientY / innerHeight) * 2 - 1,
+        );
+    };
+    if (!calm) addEventListener("pointermove", onPointer, { passive: true });
+
+    place();
+    rootElement.dataset.placed = "true";
+
+    // Text and images first, then the 3D.
     const idle = window.requestIdleCallback ?? ((run: () => void) => setTimeout(run, 200));
     idle(() => {
-      if (!cancelled) start().catch(() => undefined);
+      if (!cancelled) start().catch(showStill);
     });
 
     return () => {
       cancelled = true;
-      cleanups.forEach((cleanup) => cleanup());
+      sizes.disconnect();
+      onScreen.disconnect();
+      reading.disconnect();
+      removeEventListener("pointermove", onPointer);
       scene?.dispose();
     };
   }, []);
@@ -197,6 +199,9 @@ export function StackStory({
       <div className="stage-track" aria-hidden="true">
         <div className="stage">
           <div className="stage-glow" />
+          <noscript>
+            <style>{".stage-still{opacity:1!important}"}</style>
+          </noscript>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="stage-still" src="/stack.webp" alt="" width={1000} height={1000} />
           <canvas ref={canvas} />
