@@ -1,5 +1,4 @@
 import { JsonLd } from "@/components/json-ld";
-import { PageBand } from "@/components/page-band";
 import { getBlogPosts } from "@/data/blog";
 import { formatDate } from "@/lib/format";
 import { breadcrumbs, graph, personRef } from "@/lib/schema";
@@ -49,32 +48,32 @@ export default async function BlogPage() {
           breadcrumbs([{ name: "Blog", path: "/blog" }]),
         )}
       />
-      <PageBand
-        title="Notes from the Shopify side"
-        lead="Tutorials for problems I’ve had to solve myself, and the occasional story."
-      />
-      <ul className="page pb-20 pt-6 lg:pb-28">
-        {posts.map((post) => (
-          <li
-            key={post.slug}
-            className="grid gap-x-12 gap-y-2 border-b border-line py-10 md:grid-cols-[minmax(0,12rem)_minmax(0,1fr)]"
-          >
-            <p className="text-small text-soft md:pt-2">
-              <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
-              <br />
-              {post.minutes} min read
-            </p>
-            <div>
-              <h2 className="text-h3">
-                <Link href={`/blog/${post.slug}`} className="decoration-2 underline-offset-[6px] hover:underline">
-                  {post.title}
-                </Link>
-              </h2>
-              <p className="mt-3 max-w-prose">{post.summary}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
+      <div className="page pb-24 pt-40 lg:pt-52">
+        <h1 className="display-xl">Articles</h1>
+        <p className="mt-6 max-w-[36rem] text-lead text-soft">
+          Practical Shopify Plus, ecommerce engineering and full-stack
+          development articles.
+        </p>
+        <ul className="rows mt-16 lg:mt-24">
+          {posts.map((post) => (
+            <li key={post.slug}>
+              <div>
+                <h2 className="display-m">
+                  <Link href={`/blog/${post.slug}`} className="hover-line">
+                    {post.title}
+                  </Link>
+                </h2>
+                <p className="mt-3 max-w-[42rem] text-soft">{post.summary}</p>
+              </div>
+              <p className="text-small text-soft sm:pt-3 sm:text-right">
+                <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
+                <br />
+                {post.minutes} min read
+              </p>
+            </li>
+          ))}
+        </ul>
+      </div>
     </>
   );
 }

@@ -28,6 +28,7 @@
     "remark-parse": "^11.0.0",
     "remark-rehype": "^11.1.2",
     "shiki": "^4.4.3",
+    "three": "^0.188.0",
     "unified": "^11.0.5"
   },
   "devDependencies": {
@@ -36,6 +37,7 @@
     "@types/node": "^26.4.0",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.5",
+    "@types/three": "^0.188.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.3.3",
     "postcss": "^8.5.26",

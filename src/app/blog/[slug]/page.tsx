@@ -1,5 +1,4 @@
 import { JsonLd } from "@/components/json-ld";
-import { PageBand } from "@/components/page-band";
 import { getBlogPosts, getPost } from "@/data/blog";
 import { formatDate } from "@/lib/format";
 import { breadcrumbs, graph, personRef } from "@/lib/schema";
@@ -74,27 +73,26 @@ export default async function PostPage({ params }: Props) {
           ]),
         )}
       />
-      <PageBand title={post.title}>
-        <p className="mt-6">
-          By{" "}
-          <Link href="/about" className="ulink">
-            {SITE.name}
-          </Link>
-          , <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
-          {post.updatedAt !== post.publishedAt && (
-            <>
-              {" "}
-              (updated <time dateTime={post.updatedAt}>{formatDate(post.updatedAt)}</time>)
-            </>
-          )}
-          . {post.minutes} min read.
-        </p>
-      </PageBand>
-      <div className="page py-14 lg:py-20">
-        <div className="max-w-[46rem]">
-          <div className="article" dangerouslySetInnerHTML={{ __html: post.html }} />
-          <p className="mt-14 border-t-2 border-ink pt-6">
-            <Link href="/blog" className="ulink text-accent">
+      <div className="page pb-16 pt-40 lg:pt-48">
+        <div className="mx-auto max-w-[46rem]">
+          <h1 className="display-l">{post.title}</h1>
+          <p className="mt-6 text-soft">
+            By{" "}
+            <Link href="/" className="ulink text-ink">
+              {SITE.name}
+            </Link>
+            , <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
+            {post.updatedAt !== post.publishedAt && (
+              <>
+                {" "}
+                (updated <time dateTime={post.updatedAt}>{formatDate(post.updatedAt)}</time>)
+              </>
+            )}
+            . {post.minutes} min read.
+          </p>
+          <div className="article mt-14" dangerouslySetInnerHTML={{ __html: post.html }} />
+          <p className="mt-16 border-t border-line pt-6">
+            <Link href="/blog" className="ulink">
               All articles
             </Link>
           </p>

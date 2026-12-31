@@ -15,10 +15,10 @@ export const SITE = {
   language: "en-CA",
   location: { city: "Toronto", region: "Ontario", country: "Canada" },
   locationLabel: "Toronto, Ontario, Canada",
-  jobTitle: "Full-Stack Developer",
-  title: "Shreyank Jadiya | Full-Stack Shopify Plus Developer, Toronto",
+  jobTitle: "Full-Stack Developer and Shopify Plus Specialist",
+  title: "Shreyank Jadiya | Shopify Plus & Full-Stack Developer",
   description:
-    "Shreyank Jadiya is a full-stack developer in Toronto who builds Shopify Plus storefronts, custom apps and mobile apps, now at Greenworks Tools Canada.",
+    "Shreyank Jadiya is a Toronto-based full-stack developer and Shopify Plus specialist building fast ecommerce storefronts, apps, and integrations.",
   email: "shreyankjadiya120@gmail.com",
   image: { path: "/me.jpg", width: 1200, height: 1200 },
   /** Change this when the profile facts change. It feeds the sitemap and schema. */

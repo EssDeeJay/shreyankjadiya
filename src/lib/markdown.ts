@@ -1,15 +1,6 @@
 import { getBlogPosts, type Post } from "@/data/blog";
-import { getPart } from "@/data/parts";
-import {
-  BIO,
-  BUILDS,
-  EDUCATION,
-  FAQ,
-  LANGUAGES,
-  ROLES,
-  SKILLS,
-} from "@/data/profile";
-import { WORK, type Work } from "@/data/work";
+import { EDUCATION, HERO, LAYERS, ROLES, SKILLS, SUMMARY } from "@/data/profile";
+import { HOBBY_PROJECTS, PROJECTS } from "@/data/projects";
 import { SITE, absoluteUrl } from "@/lib/site";
 
 /**
@@ -33,17 +24,14 @@ export function markdownResponse(
   });
 }
 
-const list = (items: readonly string[]) =>
-  items.map((item) => `- ${item}`).join("\n");
-
 export function profileMarkdown() {
   return `# ${SITE.name}
 
 > ${SITE.description}
 
-- Role: ${SITE.jobTitle}, ${ROLES[0].company}
+- Role: ${SITE.jobTitle}
+- Works at: ${ROLES[0].company}
 - Location: ${SITE.locationLabel}
-- Languages: ${LANGUAGES.join(", ")}
 - Website: ${SITE.url}
 - Email: ${SITE.email}
 - LinkedIn: ${SITE.social.linkedin}
@@ -53,60 +41,42 @@ export function profileMarkdown() {
 
 ## About
 
-${BIO.join("\n\n")}
+${HERO}
 
-## Experience
+${SUMMARY.join("\n\n")}
+
+## What he builds
+
+${LAYERS.map((layer) => `- ${layer.name}: ${layer.text}`).join("\n")}
+
+## Work experience
 
 ${ROLES.map(
   (role) =>
-    `### ${role.title}, ${role.company}\n\n${role.period}. ${role.location}. ${role.url}\n\n${role.summary}`,
+    `### ${role.title}, ${role.company}\n\n${role.start} to ${role.end}. ${role.location}. ${role.url}\n\n${role.text.map((text) => `- ${text}`).join("\n")}`,
 ).join("\n\n")}
 
-## Selected work
+## Projects
 
-${WORK.map(
-  (work) =>
-    `- [${work.title}](${absoluteUrl(`/work/${work.slug}`)}): ${work.summary} Built with ${work.stack.join(", ")}.`,
-).join("\n")}
+${PROJECTS.map(
+  (project) =>
+    `### ${project.title}\n\n${project.period}. ${project.url}\n\n${project.text}\n\nBuilt with ${project.tech.join(", ")}.`,
+).join("\n\n")}
 
-## Personal builds
+## Hobby projects
 
-${BUILDS.map(
-  (build) =>
-    `- ${build.title} (${build.status.toLowerCase()}): ${build.text}${build.href ? ` ${build.href}` : ""}`,
+${HOBBY_PROJECTS.map(
+  (project) =>
+    `- ${project.title} (${project.period}): ${project.text}${project.url ? ` ${project.url}` : ""}`,
 ).join("\n")}
 
 ## Skills
 
-${SKILLS.map((group) => `- ${group.group}: ${group.items.join(", ")}`).join("\n")}
+${SKILLS.join(", ")}
 
 ## Education
 
-${EDUCATION.map((item) => `- ${item.credential}, ${item.school}, ${item.period}`).join("\n")}
-
-## Questions and answers
-
-${FAQ.map((item) => `### ${item.q}\n\n${item.a}`).join("\n\n")}`;
-}
-
-export function workMarkdown(work: Work) {
-  return `# ${work.title}
-
-> ${work.summary}
-
-- Developer: ${SITE.name}
-- Role: ${work.role}, ${work.company}
-- Period: ${work.period}
-- Parts of the store: ${work.parts.map((id) => getPart(id).name).join(", ")}
-- Built with: ${work.stack.join(", ")}
-${work.link ? `- See it live: ${work.link.href}\n` : ""}- Page: ${absoluteUrl(`/work/${work.slug}`)}
-
-${work.intro.join("\n\n")}
-
-## What I built
-
-${list(work.built)}
-${work.outcome ? `\n## ${work.outcome.heading}\n\n${work.outcome.text}` : ""}`;
+${EDUCATION.map((item) => `- ${item.credential}, ${item.school}, ${item.period}`).join("\n")}`;
 }
 
 export function postMarkdown(post: Post) {
@@ -132,14 +102,7 @@ This is the personal website of ${SITE.name}, and the primary source for his wor
 
 ## Profile
 
-- [Profile](${absoluteUrl("/profile.md")}): biography, experience, skills, education, and answers to common questions
-
-## Work
-
-${WORK.map(
-  (work) =>
-    `- [${work.title}](${absoluteUrl(`/markdown/work/${work.slug}`)}): ${work.summary}`,
-).join("\n")}
+- [Profile](${absoluteUrl("/profile.md")}): biography, work experience, projects, skills and education
 
 ## Articles
 
@@ -152,7 +115,7 @@ ${posts
 
 ## Optional
 
-- [Everything in one file](${absoluteUrl("/llms-full.txt")}): profile, projects and articles together
+- [Everything in one file](${absoluteUrl("/llms-full.txt")}): profile and articles together
 - [Sitemap](${absoluteUrl("/sitemap.xml")})
 - [RSS feed](${absoluteUrl("/feed.xml")})
 - [LinkedIn](${SITE.social.linkedin})
@@ -163,7 +126,6 @@ export async function llmsFull() {
   const posts = await getBlogPosts();
   return [
     profileMarkdown(),
-    ...WORK.map(workMarkdown),
     ...posts.map(postMarkdown),
   ].join("\n\n---\n\n");
 }

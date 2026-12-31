@@ -3,35 +3,24 @@ import { SITE } from "@/lib/site";
 import Link from "next/link";
 
 const NAV = [
-  { href: "/work", label: "Work" },
-  { href: "/about", label: "About" },
-  { href: "/blog", label: "Blog" },
+  { href: "/#work", label: "Work", small: false },
+  { href: "/#projects", label: "Projects", small: true },
+  { href: "/blog", label: "Blog", small: true },
+  { href: "/#contact", label: "Contact", small: true },
 ];
 
 export function Header() {
   return (
-    <header className="band">
-      <div className="page flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-4">
-        <Link
-          href="/"
-          className="inline-flex min-h-[2.75rem] items-center gap-3 text-lead font-bold tracking-tight"
-        >
-          <span
-            aria-hidden="true"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border-2 border-current pt-0.5 text-small font-bold"
-          >
-            SJ
-          </span>
+    <header className="site-header">
+      <div className="page flex h-[4.5rem] items-center justify-between gap-4">
+        <Link href="/" className="whitespace-nowrap text-[1.125rem] font-semibold tracking-tight">
           {SITE.name}
         </Link>
-        <nav aria-label="Main" className="flex items-center gap-1 max-sm:-ml-3 max-sm:w-full max-sm:justify-between">
+        <nav aria-label="Main" className="flex items-center">
           <ul className="flex items-center">
             {NAV.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className="inline-flex min-h-[2.75rem] items-center px-3 font-semibold decoration-2 underline-offset-[6px] hover:underline"
-                >
+              <li key={item.href} className={item.small ? "max-[460px]:last:hidden" : "max-sm:hidden"}>
+                <Link href={item.href} className="nav-link">
                   {item.label}
                 </Link>
               </li>

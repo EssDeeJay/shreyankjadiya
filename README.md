@@ -2,7 +2,7 @@
 
 The personal website of [Shreyank Jadiya](https://www.shreyankjadiya.com), a full-stack Shopify Plus developer in Toronto.
 
-Built with Next.js (App Router), TypeScript and Tailwind CSS. Every page is static. Deployed on Vercel.
+Built with Next.js (App Router), TypeScript, Tailwind CSS and three.js. Every page is static. Deployed on Vercel.
 
 ## Run it
 
@@ -30,14 +30,14 @@ The site opens at http://localhost:3000.
 | To change | Edit |
 | --- | --- |
 | Name, location, email, social links | `src/lib/site.ts` |
-| Bio, jobs, education, skills, personal builds, quick answers | `src/data/profile.ts` |
-| Projects | `src/data/work.ts` |
-| The six numbered parts | `src/data/parts.ts` |
+| Introduction, the six layers, jobs, education, skills | `src/data/profile.ts` |
+| Projects and hobby projects | `src/data/projects.ts` |
+| Project recordings and stills | `public/projects` |
 | Blog posts | `content/*.mdx` |
 
 The pages, structured data, sitemap, `llms.txt` and markdown versions are all generated from these files. Change a fact once and it changes everywhere.
 
-After editing the profile, update `SITE.updated`. After editing a project or a post, update its own `updated` or `updatedAt` date. These dates go into the sitemap and structured data, so only change them when the content really changes.
+After editing the profile or projects, update `SITE.updated`. After editing a post, update its `updatedAt` date. These dates go into the sitemap and structured data, so only change them when the content really changes.
 
 ### Add a blog post
 
@@ -63,7 +63,7 @@ topics: ["Shopify", "Prisma"]
 | `/llms.txt` | Index of the site for language models |
 | `/llms-full.txt` | The whole site in one text file |
 | `/profile.md` | The profile as markdown |
-| `/markdown/work/*`, `/markdown/blog/*` | Each project and post as markdown |
+| `/markdown/blog/*` | Each post as markdown |
 | `/feed.xml` | RSS feed with full articles |
 
 Structured data lives in `src/lib/schema.ts`. Everything links to a single `Person` with the ID `https://www.shreyankjadiya.com/#person`.
@@ -76,4 +76,4 @@ See [DESIGN.md](./DESIGN.md).
 
 ## Licence
 
-[MIT](./LICENSE). The first version of this site was based on [Dillion Verma's portfolio template](https://github.com/dillionverma/portfolio). The typeface is [Anek Latin](https://github.com/EkType/Anek) by Ek Type, under the SIL Open Font License.
+[MIT](./LICENSE). The first version of this site was based on [Dillion Verma's portfolio template](https://github.com/dillionverma/portfolio). The typeface is [Mona Sans](https://github.com/github/mona-sans) by GitHub, under the SIL Open Font License.

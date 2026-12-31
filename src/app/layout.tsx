@@ -8,10 +8,10 @@ import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import "./globals.css";
 
-const anek = localFont({
-  src: "../fonts/anek-latin.woff2",
-  variable: "--font-anek",
-  weight: "100 800",
+const mona = localFont({
+  src: "../fonts/mona-sans.woff2",
+  variable: "--font-mona",
+  weight: "200 900",
   declarations: [{ prop: "font-stretch", value: "75% 125%" }],
   display: "swap",
   adjustFontFallback: "Arial",
@@ -51,22 +51,22 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffb91d" },
-    { media: "(prefers-color-scheme: dark)", color: "#1f1e55" },
+    { media: "(prefers-color-scheme: light)", color: "#eceef3" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0b0f" },
   ],
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang={SITE.language} className={anek.variable} suppressHydrationWarning>
+    <html lang={SITE.language} className={mona.variable} suppressHydrationWarning>
       <head>
         <link rel="describedby" type="text/plain" href={absoluteUrl("/llms.txt")} />
       </head>
       <body>
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
           <a
             href="#main"
-            className="sr-only z-10 bg-ink px-4 py-3 text-paper focus:not-sr-only focus:absolute focus:left-3 focus:top-3"
+            className="sr-only z-40 bg-ink px-4 py-3 text-bg focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
           >
             Skip to content
           </a>

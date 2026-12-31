@@ -5,5 +5,5 @@ export const size = ogSize;
 export const contentType = "image/png";
 
 export default function OpenGraphImage() {
-  return ogImage({ title: "Notes from the Shopify side", footer: "Blog" });
+  return ogImage({ title: "Shopify and web development articles", footer: "Blog" });
 }

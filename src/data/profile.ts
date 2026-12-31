@@ -1,26 +1,40 @@
-import { SITE } from "@/lib/site";
+/** Everything about Shreyank that appears on the site. */
 
-export const INTRO =
-  "I’m a full-stack developer in Toronto. At Greenworks Tools Canada I look after two Shopify Plus stores, a React Native app and the tools around them. Before that I spent three years on Umbra’s storefronts.";
+export const HERO =
+  "Toronto-based full-stack developer specializing in Shopify Plus storefronts, custom apps, ecommerce integrations, and web performance.";
 
-export const BIO: readonly string[] = [
-  "I trained as an electrical engineer in Vadodara, India, and came to Canada in 2017 for a master’s at the University of Windsor. I learned to code there because a part-time employer asked if I could update the photos on her website. I said yes and worked out the rest afterwards.",
-  "That turned into ten-hour days at the library, then freelance work, then a job at a Toronto juice company running on Shopify. I’ve worked on Shopify stores ever since: three years at Umbra, and since November 2023 at Greenworks Tools Canada.",
-  "Most of my work sits where a store meets the rest of a business. A product page on its own is simple. One that knows about a battery platform, a service centre, a discount rule and a warehouse is the interesting part.",
-];
+export const SUMMARY = [
+  "I am a mission-driven full-stack developer focused on thoughtful UI, maintainable code, and high-performing ecommerce experiences.",
+  "Since beginning my web development career in Toronto, I have built and managed Shopify and Shopify Plus storefronts using Liquid, Node.js, React, Next.js, Remix, and SQL. My work includes storefront redesigns, custom Shopify apps, B2B experiences, and integrations with systems such as Salesforce and SAP.",
+] as const;
 
-export const PRINCIPLES: readonly { title: string; text: string }[] = [
+export type Layer = { name: string; text: string };
+
+/** The six layers of a store, top to bottom. Same order as the 3D scene. */
+export const LAYERS: readonly Layer[] = [
   {
-    title: "Build tools the team can run",
-    text: "If a marketing change needs a developer, the first version isn’t finished. I put settings where the people doing the work can reach them.",
+    name: "Storefronts",
+    text: "Shopify and Shopify Plus storefronts in Liquid, redesigned from mockup to launch and tuned for speed and conversion.",
   },
   {
-    title: "Fewer apps, less weight",
-    text: "Every third-party script on a store costs speed and control. When a module is central to the business, I’d rather write it.",
+    name: "Mobile apps",
+    text: "React Native shopping apps connected to the same Shopify catalogue, cart and checkout as the website.",
   },
   {
-    title: "Ship small, then test hard",
-    text: "I like simple first releases with real testing behind them: regression, stress and type checks, so a fix in one place doesn’t break another.",
+    name: "Search and product data",
+    text: "Product pages, advanced search and filters that help people find one item in a large catalogue.",
+  },
+  {
+    name: "Checkout",
+    text: "Checkout extensions with custom banners and blocking rules, such as stopping deliveries to PO boxes.",
+  },
+  {
+    name: "Custom apps",
+    text: "Private Shopify apps that capture custom data on the front end, built with Remix, React, Next.js, Node.js and SQL.",
+  },
+  {
+    name: "Business systems",
+    text: "Shopify integrated with Salesforce and SAP, so data stays in sync across all of them.",
   },
 ];
 
@@ -28,231 +42,113 @@ export type Role = {
   company: string;
   url: string;
   title: string;
-  start: string;
-  end: string | null;
-  period: string;
   location: string;
-  summary: string;
+  start: string;
+  end: string;
+  current?: boolean;
+  text: string[];
 };
 
 export const ROLES: readonly Role[] = [
   {
-    company: "Greenworks Tools Canada",
-    url: "https://greenworkstools.ca",
+    company: "Greenworks Tools",
+    url: "https://greenworkstools.ca/",
     title: "Full Stack Developer",
-    start: "2023-11",
-    end: null,
-    period: "Nov 2023 to present",
     location: "Holland Landing, Ontario",
-    summary:
-      "Retail and commercial Shopify Plus storefronts, the Parts Finder, the React Native app, private apps, discount functions, and integrations with Salesforce and SAP.",
+    start: "Nov 2023",
+    end: "present",
+    current: true,
+    text: [
+      "Completely revamped the Shopify Plus website with a modern design, new features and better performance, then built the commercial website on Shopify Plus.",
+      "Integrated Shopify with business systems such as Salesforce and SAP so data stays in sync, working alongside system architects to keep every connection running.",
+      "Developed private Shopify apps that capture custom data on the front end, using Remix, React, Next.js, SQL and Node.js.",
+    ],
   },
   {
     company: "Umbra",
-    url: "https://ca.umbra.com",
+    url: "https://ca.umbra.com/",
     title: "Web Developer (Shopify)",
-    start: "2020-08",
-    end: "2023-11",
-    period: "Aug 2020 to Nov 2023",
     location: "Toronto, Ontario",
-    summary:
-      "B2B and B2C Shopify Plus storefronts for an international homeware brand: custom themes, apps, performance work and integrations through Boomi and SAP.",
+    start: "Aug 2020",
+    end: "Nov 2023",
+    text: [
+      "Built, maintained and optimized Shopify Plus storefronts across Umbra’s international ecommerce portfolio.",
+      "Developed custom themes and features, improved storefront performance and conversion, and supported reliable development and testing workflows.",
+    ],
   },
   {
     company: "Village Juicery",
-    url: "https://www.villagejuicery.com",
+    url: "https://www.villagejuicery.com/",
     title: "Web Developer",
-    start: "2019-07",
-    end: "2020-08",
-    period: "Jul 2019 to Aug 2020",
     location: "Toronto, Ontario",
-    summary:
-      "Redesigned and maintained the Shopify theme, with custom modules for shipping availability and store pickup.",
+    start: "Jul 2019",
+    end: "Aug 2020",
+    text: [
+      "Completely redesigned the old Shopify theme, working with designers in Adobe XD and Photoshop so the mockup matched the brand, then built the site to match.",
+      "Developed custom modules such as shipping availability and a store pickup locator on the collection pages.",
+      "Maintained the theme for over a year and refactored it to cut image sizes and speed up the site.",
+    ],
   },
 ];
 
 export type Education = {
   school: string;
-  url?: string;
+  url: string;
   credential: string;
   period: string;
-  kind: "degree" | "certificate";
+  degree: boolean;
 };
 
 export const EDUCATION: readonly Education[] = [
   {
     school: "University of Windsor",
-    url: "https://www.uwindsor.ca",
+    url: "https://uwindsor.ca",
     credential: "Master of Engineering, Electrical and Computer Engineering",
-    period: "2017 to 2019",
-    kind: "degree",
+    period: "2018 to 2020",
+    degree: true,
   },
   {
-    school: "Babaria Institute of Technology, Vadodara",
+    school: "Babaria Institute of Technology",
+    url: "https://bitstechnology.org/",
     credential: "Bachelor of Engineering, Electrical Engineering",
     period: "2012 to 2016",
-    kind: "degree",
+    degree: true,
   },
   {
     school: "Udemy",
-    url: "https://www.udemy.com",
+    url: "https://www.udemy.com/",
     credential: "Advanced Web Developer Bootcamp",
     period: "2019 to 2020",
-    kind: "certificate",
+    degree: false,
   },
   {
     school: "Udemy",
-    url: "https://www.udemy.com",
+    url: "https://www.udemy.com/",
     credential: "Web Developer Bootcamp",
     period: "2018 to 2019",
-    kind: "certificate",
+    degree: false,
   },
 ];
 
-export const SKILLS: readonly { group: string; items: string[] }[] = [
-  {
-    group: "Shopify",
-    items: [
-      "Shopify Plus",
-      "Liquid",
-      "Shopify Functions",
-      "Checkout UI extensions",
-      "Theme app extensions",
-      "Hydrogen",
-      "Polaris",
-      "Storefront and Admin GraphQL APIs",
-      "Metafields and metaobjects",
-    ],
-  },
-  {
-    group: "Front end",
-    items: [
-      "TypeScript",
-      "JavaScript",
-      "React",
-      "Next.js",
-      "Remix and React Router",
-      "Tailwind CSS",
-      "Web Components",
-      "Accessibility",
-    ],
-  },
-  { group: "Mobile", items: ["React Native", "Expo", "Firebase"] },
-  {
-    group: "Back end and data",
-    items: [
-      "Node.js",
-      "REST and GraphQL",
-      "Prisma",
-      "PostgreSQL",
-      "MySQL",
-      "MongoDB",
-      "Python",
-    ],
-  },
-  {
-    group: "Integration and automation",
-    items: ["Salesforce", "SAP", "Boomi", "n8n", "Webhooks"],
-  },
-  {
-    group: "Delivery",
-    items: ["Git", "Docker", "AWS", "Vercel", "Jira", "Google Tag Manager"],
-  },
-];
-
-export const LANGUAGES = ["English", "Gujarati", "Hindi"] as const;
-
-export type Build = {
-  title: string;
-  year: string;
-  status: string;
-  text: string;
-  stack: string[];
-  href?: string;
-};
-
-/** Personal builds. Statuses are literal: nothing here is presented as a launched product. */
-export const BUILDS: readonly Build[] = [
-  {
-    title: "Signal & Substance",
-    year: "Current",
-    status: "In development",
-    text: "A stock market dashboard with live prices, candlestick charts, news, and plain-language explanations written with AI for short and long horizons.",
-    stack: ["Market data APIs", "AI"],
-  },
-  {
-    title: "Household finance tracker",
-    year: "Current",
-    status: "Testing on Android",
-    text: "Budgets, savings goals, recurring bills and statement imports that a household can share, with biometric sign-in.",
-    stack: ["React Native", "Expo", "Firestore", "NativeWind"],
-  },
-  {
-    title: "Shopify features app",
-    year: "2024",
-    status: "Open source",
-    text: "A Shopify app that runs on MongoDB instead of SQLite, the same setup I explain in my tutorial.",
-    stack: ["Remix", "Prisma", "MongoDB"],
-    href: "https://github.com/EssDeeJay/shopify-features-app",
-  },
-  {
-    title: "Checkout extension app",
-    year: "2024",
-    status: "Open source",
-    text: "Checkout banners and blocking rules, such as stopping deliveries to PO boxes, built with checkout extensibility.",
-    stack: ["Shopify Functions", "Checkout UI extensions"],
-    href: "https://github.com/EssDeeJay/shopify-checkout-test-app",
-  },
-  {
-    title: "Headless Shopify storefront",
-    year: "2023",
-    status: "Open source",
-    text: "A Next.js storefront on Shopify’s GraphQL API with product pages, search and a live cart.",
-    stack: ["Next.js", "Tailwind CSS", "GraphQL"],
-    href: "https://github.com/EssDeeJay/shopify-next-headless",
-  },
-  {
-    title: "Chatme",
-    year: "2018",
-    status: "Coursework",
-    text: "A small social app with profiles, posts, likes and comments, from when I was learning React.",
-    stack: ["React", "Redux", "Node.js", "Firebase"],
-    href: "https://github.com/EssDeeJay/chatmeapp",
-  },
-  {
-    title: "Country flags quiz",
-    year: "2017",
-    status: "Coursework",
-    text: "Guess the country from its flag. One of my first React apps.",
-    stack: ["React"],
-    href: "https://github.com/EssDeeJay/country_guessing_reactapp",
-  },
-];
-
-/** Shown on the home page and published as FAQPage structured data. */
-export const FAQ: readonly { q: string; a: string }[] = [
-  {
-    q: "Who is Shreyank Jadiya?",
-    a: "Shreyank Jadiya is a full-stack developer in Toronto, Canada, who specializes in Shopify Plus. He builds storefronts, custom Shopify apps, React Native apps and the integrations behind them, and has worked on Shopify stores since 2019.",
-  },
-  {
-    q: "Where does Shreyank Jadiya work?",
-    a: "He has been a Full Stack Developer at Greenworks Tools Canada since November 2023. Before that he was a Shopify web developer at Umbra from August 2020 to November 2023, and a web developer at Village Juicery from July 2019 to August 2020.",
-  },
-  {
-    q: "What has he built?",
-    a: "His work includes the Greenworks Parts Finder, the Greenworks Tools Canada and Greenworks Commercial storefronts, the Greenworks Canada mobile app, and Umbra’s 2023 storefront redesign.",
-  },
-  {
-    q: "Which technologies does he use?",
-    a: "Mainly Shopify Liquid, Shopify Functions, React, Next.js, Remix, React Router, React Native, Expo, TypeScript, Node.js, GraphQL, Prisma, MongoDB and SQL. He also connects Shopify to Salesforce, SAP and Boomi.",
-  },
-  {
-    q: "What is his background?",
-    a: "He has a Master of Engineering in Electrical and Computer Engineering from the University of Windsor and a Bachelor of Engineering in Electrical Engineering from Babaria Institute of Technology in Vadodara, India. He moved from electrical engineering to web development after coming to Canada in 2017.",
-  },
-  {
-    q: "How can I contact him?",
-    a: `Email ${SITE.email} or send a message on LinkedIn. His code is on GitHub under the name EssDeeJay.`,
-  },
-];
+export const SKILLS = [
+  "Shopify",
+  "Shopify Plus",
+  "Liquid",
+  "REST",
+  "React",
+  "Next.js",
+  "TypeScript",
+  "Tailwind",
+  "Node.js",
+  "Python",
+  "Remix",
+  "Postgres",
+  "Docker",
+  "SQL",
+  "JavaScript",
+  "HTML",
+  "CSS",
+  "Jira",
+  "Git and GitHub",
+  "AWS",
+] as const;

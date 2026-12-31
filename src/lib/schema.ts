@@ -1,5 +1,5 @@
-import { EDUCATION, LANGUAGES, ROLES, SKILLS } from "@/data/profile";
-import type { Work } from "@/data/work";
+import { EDUCATION, LAYERS, ROLES, SKILLS } from "@/data/profile";
+import { PROJECTS } from "@/data/projects";
 import { SAME_AS, SITE, absoluteUrl } from "@/lib/site";
 
 /**
@@ -18,7 +18,7 @@ export const personRef = {
 } as const;
 
 export function personNode() {
-  const current = ROLES.find((role) => role.end === null);
+  const current = ROLES.find((role) => role.current);
   return {
     "@type": "Person",
     "@id": PERSON_ID,
@@ -51,12 +51,12 @@ export function personNode() {
       name: current.company,
       url: current.url,
     },
-    alumniOf: EDUCATION.filter((item) => item.kind === "degree").map((item) => ({
+    alumniOf: EDUCATION.filter((item) => item.degree).map((item) => ({
       "@type": "CollegeOrUniversity",
       name: item.school,
-      ...(item.url && { url: item.url }),
+      url: item.url,
     })),
-    hasCredential: EDUCATION.filter((item) => item.kind === "degree").map(
+    hasCredential: EDUCATION.filter((item) => item.degree).map(
       (item) => ({
         "@type": "EducationalOccupationalCredential",
         credentialCategory: "degree",
@@ -65,11 +65,11 @@ export function personNode() {
     ),
     knowsAbout: [
       "Shopify Plus development",
-      "Shopify app development",
-      "Ecommerce architecture",
-      ...SKILLS.slice(0, 4).flatMap((group) => group.items),
+      "Ecommerce integrations",
+      "Web performance",
+      ...LAYERS.map((layer) => layer.name),
+      ...SKILLS,
     ],
-    knowsLanguage: LANGUAGES,
     sameAs: SAME_AS,
   };
 }
@@ -100,23 +100,24 @@ export function breadcrumbs(items: Array<{ name: string; path: string }>) {
   };
 }
 
-export function workNode(work: Work) {
-  const url = absoluteUrl(`/work/${work.slug}`);
+export function projectListNode() {
   return {
-    "@type": "CreativeWork",
-    "@id": `${url}#work`,
-    name: work.title,
-    url,
-    description: work.summary,
-    keywords: work.stack.join(", "),
-    ...(work.media[0] && { image: absoluteUrl(work.media[0].image) }),
-    contributor: {
-      "@type": "Role",
-      roleName: work.role,
-      contributor: personRef,
-    },
-    sourceOrganization: { "@type": "Organization", name: work.company },
-    ...(work.link && { sameAs: work.link.href }),
+    "@type": "ItemList",
+    "@id": `${SITE.url}/#projects`,
+    name: `Projects by ${SITE.name}`,
+    itemListElement: PROJECTS.map((project, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      item: {
+        "@type": "CreativeWork",
+        name: project.title,
+        url: project.url,
+        description: project.text,
+        keywords: project.tech.join(", "),
+        image: absoluteUrl(`/projects/${project.slug}.webp`),
+        contributor: { "@id": PERSON_ID },
+      },
+    })),
   };
 }
 
