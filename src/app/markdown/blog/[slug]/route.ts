@@ -1,27 +1,18 @@
-import { getPost } from "@/data/blog";
-import { markdownHeaders } from "@/lib/discovery";
-import { SITE } from "@/lib/site";
+import { getBlogPosts, getPost } from "@/data/blog";
+import { markdownResponse, postMarkdown } from "@/lib/markdown";
+
+export const dynamic = "force-static";
+export const dynamicParams = false;
+
+export async function generateStaticParams() {
+  return (await getBlogPosts()).map(({ slug }) => ({ slug }));
+}
 
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ slug: string }> },
 ) {
-  try {
-    const { slug } = await params;
-    const post = await getPost(slug);
-    const markdown = `# ${post.metadata.title}
-
-> ${post.metadata.summary}
-
-- Author: ${SITE.name}
-- Published: ${post.metadata.publishedAt}
-- Canonical URL: ${SITE.url}/blog/${post.slug}
-
-${post.rawContent.trim()}
-`;
-
-    return new Response(markdown, { headers: markdownHeaders });
-  } catch {
-    return new Response("Not found", { status: 404 });
-  }
+  const post = await getPost((await params).slug);
+  if (!post) return new Response("Not found", { status: 404 });
+  return markdownResponse(postMarkdown(post), `/blog/${post.slug}`);
 }

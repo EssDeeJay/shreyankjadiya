@@ -1,105 +1,172 @@
 ---
 title: "Connect MongoDB to a Shopify Remix App: Step-by-Step"
+seoTitle: "Connect MongoDB to a Shopify Remix App"
 publishedAt: "2024-10-25"
-summary: "Learn how to connect MongoDB Atlas and Prisma to a Shopify Remix app, configure sessions, update the schema, and prepare the app for production."
+updatedAt: "2026-12-30"
+summary: "Replace SQLite with MongoDB Atlas in a Shopify Remix or React Router app: the Prisma schema, the connection string, the dev command and the production setup."
+topics: ["Shopify apps", "MongoDB", "Prisma", "Remix", "React Router"]
 ---
 
-## How to integrate MongoDB with a Shopify Remix app
+Howdy everyone! In this article we'll go through how to use MongoDB as the database for your Shopify Remix app.
 
-Howdy everyone ! I am back with the first technical article of my new looking site. In this article we will be going through how you can use MongoDB to integrate with your shopify remix app.
+**The short version:** change the Prisma provider to `mongodb`, map an `_id` field on the `Session` model, point `MONGODB_URI` at a database in MongoDB Atlas, and replace the migration step with `prisma db push`.
 
-Before we dive into the tutorial, a brief about why MongoDB and not the SQLITE. First of all, both follows different structures as MongoDB is a NoSQL database while the other is SQL database. The reason for using MongoDB is useful when you actually deploy your app to production. When you deploy your app to production, what happens is the instance on the server is running but the session on your SQLITE database will be reset in every time an instance restarts meaning, your database is reset every once in a while on your deployed server which is not ideal for production level apps. In production, we expect that the app remebers the session and do not erase the database while being idle. Recently, I faced such problems whereas the app was using SQLITE and after deploying to production, it was resetting the session after sometime meaning the database was getting erased and then getting the information after somebody interacts with the app. This is okay if your app is only an admin side app. While my app was using app proxies and required to be up all the time with the session info and all, this was not working for me and i was getting many errors while using the SQLITE database. That is why I have considered other options to integrate with the app and MongoDB seemed the easiest, staright forward and best way of integrating with Prisma and Remix app. Also, MongoDB atlas offers free clusters for the smaller apps that do not require too much of reading /writing data. But if your app does, I will highly recommend to go for the paid plan. For this tutorial, we will use the free plan from mongoDB. Let's dive in to the tutorial below.
+> **Updated December 2026.** Shopify's Remix template has been replaced by a [React Router template](https://github.com/Shopify/shopify-app-template-react-router). The database steps here are the same for both, and I've noted the one command that differs. Also, stay on Prisma 6: at the time of writing, [Prisma 7 doesn't support MongoDB yet](https://www.prisma.io/docs/orm/v6/more/upgrades/to-v7).
 
-I am assuming you have already created the shopify remix app and have the barebones template with you running smoothly.
-If not, you can create the app easily using the command,
+## Why MongoDB instead of SQLite?
 
-`shopify app init`
+The Shopify template stores its sessions in SQLite, which is a single file on the server. That's fine on your laptop. In production, many hosts reset the server's file system every time an instance restarts, and your database file goes with it.
 
-Make sure you have the Shopify CLI installed before executing this command. You can install Shopify CLI from [here](https://shopify.dev/docs/api/shopify-cli).
+I ran into this myself. After deploying to production, my app kept losing its session data and only got it back once somebody interacted with the app again. If your app is only used in the Shopify admin, you might not notice. Mine used app proxies and needed its session data all the time, so I was getting a lot of errors.
 
-Once you have followed the step of installation, run `shopify app dev` command to run it and click the preview link to install it on your development store. If everything goes well you should see the barebones remix app running on your development store. If you see the app console carefully, you will see the following messages from your console.
+You need a database that lives outside the app server. I looked at a few options, and MongoDB was the most straightforward one to connect to Prisma and Remix. MongoDB Atlas also has a free cluster, which is enough for small apps that don't read and write too much. If yours does, I'd recommend a paid plan. We'll use the free one here.
 
-![shopify app console information](https://shreyankjadiya.s3.us-east-2.amazonaws.com/ss_shopify_app.PNG)
+## Before you start
 
-Currently your app is using the SQLITE database. You can check more information about your prisma configuration using your prisma folder in your app. It will have the files of schema.prisma,migrations folder that includes all your database migrations and dev sqlite file which has your database. You can use prisma to see your database and check how it works. But for our tutorial purposes we will be completely removing those files to integrate MongoDB. 
+I'm assuming you already have the basic template running. If not, create an app with:
 
-you can turn off your dev server and delete the migrations folder and the dev sqlite file within the prisma folder. Now we will head to [MongoDB](https://www.mongodb.com/) and sign up for free cluster account if you dont have one. If you already have one you can skip this step. 
+```bash
+shopify app init
+```
 
-Once signed up create a cluster and follow through the on screen prompts to create. Once your cluster is successfully created. You can connect it with your shopify app.
+You need the [Shopify CLI](https://shopify.dev/docs/api/shopify-cli) installed for this. Then start the app and use the preview link to install it on your development store:
 
-To do so, click connect and it will popup the below modal.
+```bash
+shopify app dev
+```
 
-![mongodb connection modal](https://shreyankjadiya.s3.us-east-2.amazonaws.com/ss_mongo_connect.PNG)
+If everything goes well, you'll see messages like these in your console.
 
-Click on drivers to get the connection string of MongoDB, It will be similar to `mongodb+srv://<username>:<db_password>@<appName>.qg521.mongodb.net/?retryWrites=true&w=majority&appName=<appName>`
+![Shopify CLI console output showing Prisma using the default SQLite database](https://shreyankjadiya.s3.us-east-2.amazonaws.com/ss_shopify_app.PNG)
 
-Head over to your local console and install mongodb with the command `npm install mongodb` . Once that is installed open your .env file and make a enviroment variable for your database URI called MONGO_URI. 
+Right now your app is using SQLite. The `prisma` folder in your app holds the `schema.prisma` file, a `migrations` folder, and the SQLite file with your data.
 
-Now headback to the MongoDB atlas portal to do some additional configuration to make sure everything will be working fine without any errors. First of all. open your cluster and create a separate collection apart from your default generated collection. Our app data will be stored in that collection. So choose name accordingly. Once that is done, headover to the network access tab in the sidebar under security. If you would like to have your database accessed from anywhere, make sure you insert this entry in the IP address. It should look like below.
+Stop the dev server, then delete the `migrations` folder and the SQLite file. MongoDB doesn't use Prisma's migration files.
 
-![mongodb_ip_configuration](https://shreyankjadiya.s3.us-east-2.amazonaws.com/ss_mongo_ip_config.PNG)
+## Step 1: Create a MongoDB Atlas cluster
 
-You can also add your current IP and it will work fine, but if your IP is changing frequently you might see problem in connection. So, if your database is not critical, I would advise it to keep it accessed from anywhere. 
+Sign up for a free account at [MongoDB](https://www.mongodb.com/) if you don't have one, and follow the prompts to create a cluster. Once it's ready, click **Connect**.
 
-Sweet, that was all needed on MongoDB atlas. Now headover back to the shopify app. We will need to check off few things before we can get this up and running. 
+![MongoDB Atlas dialog with the options for connecting to a cluster](https://shreyankjadiya.s3.us-east-2.amazonaws.com/ss_mongo_connect.PNG)
 
-First, we will need to change our prisma schema to append the new session_id parameter. MongoDB expects the parameter to come with "_id", it could be any name but it should have this unique parameter for it to create a new entry in the database. You can create something like,
+Choose **Drivers** to get your connection string. Atlas leaves out the database name, and Prisma won't connect without it, so add one yourself just before the question mark. It's `my-shopify-app` here:
 
-    datasource db {
-      provider = "mongodb"
-      url      = env("MONGODB_URI")
-    }
-        model Session {
-          session_id  String    @id @default(auto()) @map("_id") @db.ObjectId
-          id            String    @unique
-          shop          String
-          state         String
-          isOnline      Boolean   @default(false)
-          scope         String?
-          expires       DateTime?
-          accessToken   String
-          userId        BigInt?
-          firstName     String?
-          lastName      String?
-          email         String?
-          accountOwner  Boolean   @default(false)
-          locale        String?
-          collaborator  Boolean?  @default(false)
-          emailVerified Boolean?  @default(false)
-        }
+```bash
+MONGODB_URI="mongodb+srv://<username>:<password>@<cluster>.mongodb.net/my-shopify-app?retryWrites=true&w=majority"
+```
 
-Notice how the session_id has the "_id" which is something MongoDB will like in their schema. Also, change your datasource db code to something like above which changes its provider  and the URL points to mongoDB.
+Save that line in your app's `.env` file. If your password has special characters in it, URL-encode them.
 
-Great ! If you want to have new schema modals , you can explore prisma and mongodb documentation to create those in schema.prisma file and the app will do rest.
+You don't need to create the database or its collections by hand, and you don't need the `mongodb` package either. Prisma takes care of both.
 
-Before we start our dev server again to verify our connection, one more thing needs to be changed and that is the configuration. You guessed it, right ?. Head over to shopify.web.toml file  and change your commands for dev to look like this.
+## Step 2: Allow your app to connect
 
-    [commands]
-    predev = "npx prisma generate"
-    dev = "npx prisma db push && npm exec remix vite:dev"
+In Atlas, open **Network Access** under Security and add the IP addresses that can reach your database.
 
-predev command will generate the database whereas the dev command will push the prisma schema to the MongoDB database. If you dont update this you will errors like Prisma does not work with this command with MongoDB. it is because our previous database was SQLite and prisma have different commands for it.
+![MongoDB Atlas network access list with an entry that allows connections](https://shreyankjadiya.s3.us-east-2.amazonaws.com/ss_mongo_ip_config.PNG)
 
-Once this is updated, You can successfully start your dev server for your app and see the app in action. Once the app server starts, you will see that your schema is being pushed with the messages as below.
+Add your current IP address for development. For production, add your host's outgoing IP addresses if it gives you fixed ones.
 
-    13:46:11 │                     remix │ Applying the following changes:
-    13:46:11 │                     remix │
-    13:46:11 │                     remix │ [+] Collection `Session`
-    13:46:11 │                     remix │ [+] Unique index `Session_id_key` on ({"id":1})
-    13:46:11 │                     remix │
-    13:46:12 │                     remix │
-    13:46:12 │                     remix │ 🚀  Your database indexes are now in sync with your Prisma schema. Done in 1.00s
-    13:46:12 │                     remix │
-    13:46:12 │                     remix │ Running generate... (Use --skip-generate to skip the generators)
-    13:46:13 │                     remix │ Running generate... - Prisma Client
-    13:46:13 │                     remix │ ✔ Generated Prisma Client (v5.19.0) to ./node_modules/@prisma/client in 344ms
+Many hosts don't, and then the usual answer is to allow access from anywhere (`0.0.0.0/0`). If you do that, your username and password are the only thing protecting the database. Use a long, random password, and give that database user access to this one database only.
 
-Once that is there, visit your app in your test store and you will see the new session getting created message in your console. You can also headover to MongoDB atlas and check your collection for your app and you will see there will be the session modal with the data about your current shop. Sweet ! That confirms everything works with the database. Now your database is more production grade than it used to be.
+## Step 3: Update the Prisma schema
 
-For production, before you try to deploy make sure you change the package.json file setup command to `"setup": "prisma db push"`  to make sure the deployment goes fine. If this is not changed you will see errors in your deployment.
+MongoDB needs a unique `_id` on every document. The template's `Session` model doesn't have one, so add a field and map it. The name can be anything. I've called it `session_id`:
 
-That was it. I hope this has helped you to some extent. If you still facing errors and would like to know more, DM me on email and i will try my best to answer as soon as i can.
+```prisma title="prisma/schema.prisma"
+generator client {
+  provider = "prisma-client-js"
+}
 
-Thanks for reading. Onto the next one.
+datasource db {
+  provider = "mongodb"
+  url      = env("MONGODB_URI")
+}
 
-Cheers🎉
+model Session {
+  session_id    String    @id @default(auto()) @map("_id") @db.ObjectId
+  id            String    @unique
+  shop          String
+  state         String
+  isOnline      Boolean   @default(false)
+  scope         String?
+  expires       DateTime?
+  accessToken   String
+  userId        BigInt?
+  firstName     String?
+  lastName      String?
+  email         String?
+  accountOwner  Boolean   @default(false)
+  locale        String?
+  collaborator  Boolean?  @default(false)
+  emailVerified Boolean?  @default(false)
+}
+```
+
+Two things changed: the `datasource` block now uses the `mongodb` provider and reads `MONGODB_URI`, and `session_id` is the new `@id`. The original `id` stays as a unique field, because Shopify's session storage looks sessions up by it.
+
+If your template's `Session` model has fields that aren't in my example, keep them. You can add your own models to this file too.
+
+## Step 4: Change the dev command
+
+The template runs `prisma migrate deploy` when it starts, and that command doesn't work with MongoDB. Open `shopify.web.toml` and use `prisma db push` instead:
+
+```toml title="shopify.web.toml"
+[commands]
+predev = "npx prisma generate"
+dev = "npx prisma db push && npm exec remix vite:dev"
+```
+
+If your app uses the React Router template, the last part is different:
+
+```toml title="shopify.web.toml"
+[commands]
+predev = "npx prisma generate"
+dev = "npx prisma db push && npm exec react-router dev"
+```
+
+`predev` generates the Prisma client. `dev` pushes your schema to MongoDB and then starts the app.
+
+## Step 5: Start the app and check the connection
+
+Run `shopify app dev` again. You'll see your schema being pushed:
+
+```text
+remix │ Applying the following changes:
+remix │
+remix │ [+] Collection `Session`
+remix │ [+] Unique index `Session_id_key` on ({"id":1})
+remix │
+remix │ 🚀  Your database indexes are now in sync with your Prisma schema. Done in 1.00s
+remix │
+remix │ ✔ Generated Prisma Client (v5.19.0) to ./node_modules/@prisma/client in 344ms
+```
+
+Open the app in your test store, and you'll see the message about a new session being created in your console. In Atlas, open your database and look in the `Session` collection. There should be one document with your shop's details. Sweet! Everything is connected.
+
+## Step 6: Get ready for production
+
+Before you deploy, change the `setup` script in `package.json`, or your deployment will fail on the same migration command:
+
+```json title="package.json"
+{
+  "scripts": {
+    "setup": "prisma generate && prisma db push"
+  }
+}
+```
+
+Then add `MONGODB_URI` to your host's environment variables. Don't commit your `.env` file.
+
+## Common errors
+
+- **"Empty database name not allowed"**: the connection string has no database name. Add it before the `?`, as in step 1.
+- **"SCRAM failure: Authentication failed"**: the username or password is wrong, or the password has special characters that aren't URL-encoded.
+- **The connection times out**: the IP address you're connecting from isn't in Atlas's network access list.
+- **"prisma migrate" fails**: a script is still running the old command. Check `shopify.web.toml` and `package.json`.
+
+That's it. I hope this helped. If you're still seeing errors, send me an email and I'll try my best to answer.
+
+Thanks for reading. On to the next one.
+
+Cheers 🎉

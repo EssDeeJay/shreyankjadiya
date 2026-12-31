@@ -1,5 +1,5 @@
 import { getBlogPosts } from "@/data/blog";
-import { SITE } from "@/lib/site";
+import { SITE, absoluteUrl } from "@/lib/site";
 
 export const dynamic = "force-static";
 
@@ -13,34 +13,31 @@ function escapeXml(value: string) {
 }
 
 export async function GET() {
-  const posts = (await getBlogPosts()).sort(
-    (a, b) =>
-      new Date(b.metadata.publishedAt).getTime() -
-      new Date(a.metadata.publishedAt).getTime(),
-  );
-
+  const posts = await getBlogPosts();
   const items = posts
-    .map(
-      (post) => `
+    .map((post) => {
+      const url = absoluteUrl(`/blog/${post.slug}`);
+      return `
     <item>
-      <title>${escapeXml(post.metadata.title)}</title>
-      <link>${SITE.url}/blog/${post.slug}</link>
-      <guid isPermaLink="true">${SITE.url}/blog/${post.slug}</guid>
-      <pubDate>${new Date(post.metadata.publishedAt).toUTCString()}</pubDate>
-      <description>${escapeXml(post.metadata.summary)}</description>
-      <author>${SITE.email} (${SITE.name})</author>
-    </item>`,
-    )
+      <title>${escapeXml(post.title)}</title>
+      <link>${url}</link>
+      <guid isPermaLink="true">${url}</guid>
+      <pubDate>${new Date(post.publishedAt).toUTCString()}</pubDate>
+      <description>${escapeXml(post.summary)}</description>
+      <dc:creator>${escapeXml(SITE.name)}</dc:creator>
+      <content:encoded><![CDATA[${post.html.replaceAll("]]>", "]]]]><![CDATA[>")}]]></content:encoded>
+    </item>`;
+    })
     .join("");
 
-  const xml = `<?xml version="1.0" encoding="UTF-8" ?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
-    <title>${escapeXml(`${SITE.name}'s Shopify and Web Development Blog`)}</title>
-    <link>${SITE.url}/blog</link>
+    <title>${escapeXml(`${SITE.name}: Shopify Development Blog`)}</title>
+    <link>${absoluteUrl("/blog")}</link>
     <description>${escapeXml(SITE.description)}</description>
     <language>en-ca</language>
-    <atom:link href="${SITE.url}/feed.xml" rel="self" type="application/rss+xml" />${items}
+    <atom:link href="${absoluteUrl("/feed.xml")}" rel="self" type="application/rss+xml" />${items}
   </channel>
 </rss>`;
 

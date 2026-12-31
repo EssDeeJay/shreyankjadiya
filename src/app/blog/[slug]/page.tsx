@@ -1,166 +1,105 @@
+import { JsonLd } from "@/components/json-ld";
+import { PageBand } from "@/components/page-band";
 import { getBlogPosts, getPost } from "@/data/blog";
-import { DATA } from "@/data/resume";
-import { formatDate } from "@/lib/utils";
+import { formatDate } from "@/lib/format";
+import { breadcrumbs, graph, personRef } from "@/lib/schema";
+import { SITE, absoluteUrl } from "@/lib/site";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { Suspense } from "react";
-import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
+import { notFound } from "next/navigation";
+
+type Props = { params: Promise<{ slug: string }> };
+
+export const dynamicParams = false;
 
 export async function generateStaticParams() {
-  const posts = await getBlogPosts();
-  return posts.map((post) => ({ slug: post.slug }));
+  return (await getBlogPosts()).map(({ slug }) => ({ slug }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{
-    slug: string;
-  }>;
-}): Promise<Metadata | undefined> {
-  const { slug } = await params;
-  let post;
-  try {
-    post = await getPost(slug);
-  } catch {
-    return undefined;
-  }
-
-  const {
-    title,
-    publishedAt: publishedTime,
-    summary: description,
-    image,
-  } = post.metadata;
-  const ogImage = image
-    ? `${DATA.url}${image}`
-    : `${DATA.url}/og?title=${encodeURIComponent(title)}`;
-
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const post = await getPost((await params).slug);
+  if (!post) return {};
+  const path = `/blog/${post.slug}`;
   return {
-    title,
-    description,
-    authors: [{ name: DATA.name, url: DATA.url }],
+    title: post.seoTitle,
+    description: post.summary,
     alternates: {
-      canonical: `/blog/${post.slug}`,
-      types: {
-        "text/markdown": `${DATA.url}/markdown/blog/${post.slug}`,
-      },
+      canonical: path,
+      types: { "text/markdown": absoluteUrl(`/markdown${path}`) },
     },
     openGraph: {
-      title,
-      description,
       type: "article",
-      publishedTime,
-      url: `${DATA.url}/blog/${post.slug}`,
-      images: [
-        {
-          url: ogImage,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: [ogImage],
+      url: path,
+      title: post.title,
+      description: post.summary,
+      siteName: SITE.name,
+      locale: SITE.locale,
+      publishedTime: post.publishedAt,
+      modifiedTime: post.updatedAt,
+      authors: [SITE.url],
+      tags: post.topics,
     },
   };
 }
 
-export default async function Blog({
-  params,
-}: {
-  params: Promise<{
-    slug: string;
-  }>;
-}) {
-  const { slug } = await params;
-  let post;
-  try {
-    post = await getPost(slug);
-  } catch {
-    notFound();
-  }
+export default async function PostPage({ params }: Props) {
+  const post = await getPost((await params).slug);
+  if (!post) notFound();
+  const url = absoluteUrl(`/blog/${post.slug}`);
 
   return (
-    <section id="blog">
-      <script
-        type="application/ld+json"
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@graph": [
-              {
-                "@type": "BlogPosting",
-                headline: post.metadata.title,
-                datePublished: post.metadata.publishedAt,
-                dateModified: post.metadata.publishedAt,
-                description: post.metadata.summary,
-                image: post.metadata.image
-                  ? `${DATA.url}${post.metadata.image}`
-                  : `${DATA.url}/og?title=${encodeURIComponent(post.metadata.title)}`,
-                url: `${DATA.url}/blog/${post.slug}`,
-                mainEntityOfPage: `${DATA.url}/blog/${post.slug}`,
-                inLanguage: "en-CA",
-                author: {
-                  "@type": "Person",
-                  "@id": `${DATA.url}/#person`,
-                  name: DATA.name,
-                  url: DATA.url,
-                },
-                publisher: { "@id": `${DATA.url}/#person` },
-                isPartOf: { "@id": `${DATA.url}/blog#blog` },
-              },
-              {
-                "@type": "BreadcrumbList",
-                itemListElement: [
-                  {
-                    "@type": "ListItem",
-                    position: 1,
-                    name: "Home",
-                    item: DATA.url,
-                  },
-                  {
-                    "@type": "ListItem",
-                    position: 2,
-                    name: "Blog",
-                    item: `${DATA.url}/blog`,
-                  },
-                  {
-                    "@type": "ListItem",
-                    position: 3,
-                    name: post.metadata.title,
-                    item: `${DATA.url}/blog/${post.slug}`,
-                  },
-                ],
-              },
-            ],
-          }).replace(/</g, "\\u003c"),
-        }}
-      />    
-       <Link className="mb-4 flex flex-row items-center space-x-8 text-sm" href="/blog">
-        <ArrowLeft className="inline-block" size={12} /> Back to All Articles
-       </Link>
-      
-      <h1 className="title font-medium text-2xl tracking-tighter max-w-[650px]">
-        {post.metadata.title}
-      </h1>
-      <div className="flex justify-between items-center mt-2 mb-8 text-sm max-w-[650px]">
-        <Suspense fallback={<p className="h-5" />}>
-          <time
-            dateTime={post.metadata.publishedAt}
-            className="text-sm text-neutral-600 dark:text-neutral-400"
-          >
-            {formatDate(post.metadata.publishedAt)}
-          </time>
-        </Suspense>
+    <article>
+      <JsonLd
+        data={graph(
+          {
+            "@type": "BlogPosting",
+            "@id": `${url}#article`,
+            headline: post.title,
+            description: post.summary,
+            datePublished: post.publishedAt,
+            dateModified: post.updatedAt,
+            wordCount: post.words,
+            keywords: post.topics.join(", "),
+            image: `${url}/opengraph-image`,
+            url,
+            mainEntityOfPage: url,
+            inLanguage: SITE.language,
+            author: personRef,
+            publisher: personRef,
+            isPartOf: { "@id": `${absoluteUrl("/blog")}#blog` },
+          },
+          breadcrumbs([
+            { name: "Blog", path: "/blog" },
+            { name: post.title, path: `/blog/${post.slug}` },
+          ]),
+        )}
+      />
+      <PageBand title={post.title}>
+        <p className="mt-6">
+          By{" "}
+          <Link href="/about" className="ulink">
+            {SITE.name}
+          </Link>
+          , <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
+          {post.updatedAt !== post.publishedAt && (
+            <>
+              {" "}
+              (updated <time dateTime={post.updatedAt}>{formatDate(post.updatedAt)}</time>)
+            </>
+          )}
+          . {post.minutes} min read.
+        </p>
+      </PageBand>
+      <div className="page py-14 lg:py-20">
+        <div className="max-w-[46rem]">
+          <div className="article" dangerouslySetInnerHTML={{ __html: post.html }} />
+          <p className="mt-14 border-t-2 border-ink pt-6">
+            <Link href="/blog" className="ulink text-accent">
+              All articles
+            </Link>
+          </p>
+        </div>
       </div>
-      <article
-        className="prose dark:prose-invert"
-        dangerouslySetInnerHTML={{ __html: post.source }}
-      ></article>
-    </section>
+    </article>
   );
 }
