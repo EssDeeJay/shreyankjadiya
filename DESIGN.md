@@ -32,7 +32,7 @@ One family: Mona Sans, a variable font with weight and width axes. Headings are 
 - `src/components/stack/stack-story.tsx` connects it to the page. One number, `progress`, goes from -1 (the whole object) to 5 (the last layer) as you scroll. Every position comes from it, so nothing jumps.
 - Pieces that share a finish are merged into one mesh, which keeps each layer to a few draw calls.
 - three.js loads after the page is ready. Until then `public/stack.webp` shows. Devices without a graphics card keep a still image, `public/stack-open.webp`, and never download three.js.
-- It stops drawing when it's off screen, and lowers its resolution on slower graphics hardware.
+- It stops drawing when it's off screen, and draws fewer pixels while moving on slower graphics hardware. It's always sharp when it stops.
 - The layer names and text live in `src/data/profile.ts`, in the same order as the scene.
 
 ## Small screens

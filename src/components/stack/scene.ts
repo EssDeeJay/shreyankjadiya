@@ -86,7 +86,7 @@ export async function createStackScene({
   const key = new THREE.DirectionalLight("#fff4e6", 2.4);
   key.position.set(3.2, 11, 3.4);
   key.castShadow = true;
-  const shadowSize = touch ? 1024 : 2048;
+  const shadowSize = touch ? 1024 : 1536;
   key.shadow.mapSize.set(shadowSize, shadowSize);
   key.shadow.radius = 5;
   key.shadow.bias = -0.0006;
@@ -111,31 +111,47 @@ export async function createStackScene({
   let frame = 0;
   let last = 0;
   let clock = 0;
-  let drawn = 0;
-  let counted = 0;
-  let total = 0;
   let detail = 1;
+  let before = 0;
+  let capped = false;
+  let rest = 0;
+  const gaps: number[] = [];
   let shadowKey = NaN;
   let idle = false;
 
   /**
-   * Lower the resolution until the animation is smooth. If it's still far too
-   * slow at the lowest setting, hand over to the still image. Gaps over 400ms
-   * are a background tab, so they don't count.
+   * If scrolling isn't smooth, draw fewer pixels while things move, and go back
+   * to full sharpness when they stop. Some browsers hold every page to 30
+   * frames a second to save power. Fewer pixels can't help there, so if the
+   * change makes no difference it's undone for good.
    */
   function watchSpeed(gap: number) {
-    if (!last || idle || ++drawn < 6 || gap > 400) return;
-    total += gap;
-    if (++counted < 16) return;
-    const average = total / counted;
-    counted = total = 0;
-    if (average > 90 && detail < 0.6) {
+    if (!last || idle || capped || gap > 250) return;
+    gaps.push(gap);
+    if (gaps.length < 24) return;
+    const usual = gaps.sort((a, b) => a - b)[12];
+    gaps.length = 0;
+    if (detail === 1) {
+      if (usual > 21) {
+        before = usual;
+        detail = 0.6;
+      }
+      return;
+    }
+    if (usual > 90) {
       visible = false;
       onTooSlow?.();
-    } else if (average > 22 && detail > 0.55) {
-      detail -= 0.22;
-      resize();
+    } else if (usual > before * 0.85) {
+      detail = 1;
+      capped = true;
     }
+  }
+
+  function sharpness(level: number) {
+    const full = Math.min(window.devicePixelRatio, touch ? 2 : 1.5);
+    const ratio = Math.max(Math.min(full, 1) * 0.8, full * level);
+    if (ratio === renderer.getPixelRatio()) return;
+    renderer.setPixelRatio(ratio);
   }
 
   const point = new THREE.Vector3();
@@ -145,6 +161,8 @@ export async function createStackScene({
     if (idle && time - last < 28) return request();
     watchSpeed(time - last);
     if (!visible) return;
+    const sharp = detail === 1 || rest > 5;
+    sharpness(sharp ? 1 : detail);
     const delta = Math.min(0.05, last ? (time - last) / 1000 : 0.016);
     last = time;
     clock += delta;
@@ -219,7 +237,8 @@ export async function createStackScene({
     // Phones only keep drawing for the workflow layer, to save battery.
     const showing = touch ? flowing && now.progress > 0.4 : !still;
     idle = !moving;
-    if (moving || showing) request();
+    rest = moving ? 0 : rest + 1;
+    if (moving || showing || !sharp) request();
     else last = 0;
   }
 
@@ -231,7 +250,7 @@ export async function createStackScene({
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (!width || !height) return;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, touch ? 2 : 1.6) * detail);
+    sharpness(1);
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
