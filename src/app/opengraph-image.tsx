@@ -9,6 +9,6 @@ export const contentType = "image/png";
 export default function OpenGraphImage() {
   return ogImage({
     title: HEADLINE,
-    footer: "Lead AI Engineer, Toronto",
+    footer: `${SITE.jobTitle}, ${SITE.location.city}`,
   });
 }

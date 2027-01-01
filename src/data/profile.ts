@@ -1,13 +1,18 @@
 /** Everything about Shreyank that appears on the site. */
 
-export const HEADLINE = "I teach systems to run themselves.";
+export const HEADLINE = "I make any system run itself.";
 
 export const HERO =
-  "I connect Salesforce, SAP, Shopify and n8n with AI agents and custom integrations, and build in the checks that keep you in control.";
+  "Whatever tools your business runs on, I connect them and automate the work between them, with checks that keep you in control.";
+
+/** The areas he knows best. Shown in the opening text and the structured data. */
+export const SPECIALTIES = ["Shopify", "React Native", "Salesforce"] as const;
+
+export const SPECIALTY_LINE = `I specialize in ${SPECIALTIES.slice(0, -1).join(", ")} and ${SPECIALTIES.at(-1)}.`;
 
 export const SUMMARY = [
-  "I’m a Lead AI Engineer in Toronto. I automate the work between systems, and I build it so people can see what’s happening and step in.",
-  "I started in web development and spent years building Shopify Plus storefronts, apps and B2B stores. That work led me behind the storefront, to Salesforce, SAP and the manual steps between them. It’s now my focus: AI agents, n8n workflows and custom integrations, backed by full-stack experience with React, Next.js, Node.js, Remix and SQL.",
+  "I’m a Lead AI Full Stack Engineer in Toronto. I can automate any system, and I build it so people can see what’s happening and step in.",
+  "My specialties are Shopify, React Native and Salesforce. I started in web development and spent years building Shopify Plus stores and apps, and that work led me behind the storefront to Salesforce, SAP and the manual steps between them. Today I build AI agents, n8n workflows and custom integrations, backed by full-stack experience with React, Next.js, Node.js, Remix and SQL.",
 ] as const;
 
 export type Layer = { name: string; text: string };
@@ -32,7 +37,7 @@ export const LAYERS: readonly Layer[] = [
   },
   {
     name: "Commerce",
-    text: "Shopify Plus stores, mobile apps and checkout rules, where your customers meet all of this.",
+    text: "Shopify Plus stores and React Native apps, where your customers meet all of this.",
   },
   {
     name: "Control",
@@ -64,7 +69,8 @@ export const ROLES: readonly Role[] = [
       "Integrated Shopify with Salesforce and SAP so data stays in sync, working alongside system architects to keep every connection running.",
       "Build and maintain n8n workflows for customer tagging, product subscriptions, SKU and document lookups, marketing and chatbot replies, and run the self-hosted n8n servers behind them.",
       "Built the Parts Finder, private Shopify apps and custom discount functions with API integrations, Remix, React, Next.js, Node.js and SQL.",
-      "Rebuilt the retail store on Shopify Plus, built the commercial store from scratch, and develop the React Native shopping app.",
+      "Develop the React Native shopping app, connected to the same Shopify catalogue, cart and checkout as the website.",
+      "Rebuilt the retail store on Shopify Plus and built the commercial store from scratch.",
     ],
   },
   {
@@ -135,23 +141,23 @@ export const EDUCATION: readonly Education[] = [
 
 export const SKILLS = [
   "AI agents",
+  "Shopify Plus",
+  "React Native",
+  "Salesforce",
+  "n8n",
+  "SAP",
   "OpenAI",
   "MCP",
-  "n8n",
-  "Salesforce",
-  "SAP",
   "Boomi",
   "Webhooks",
   "REST",
   "GraphQL",
-  "Shopify Plus",
   "TypeScript",
   "Node.js",
   "Python",
   "React",
   "Next.js",
   "Remix",
-  "React Native",
   "SQL",
   "Postgres",
   "MongoDB",

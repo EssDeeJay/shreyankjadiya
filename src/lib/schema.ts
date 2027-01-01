@@ -1,4 +1,4 @@
-import { EDUCATION, LAYERS, ROLES, SKILLS } from "@/data/profile";
+import { EDUCATION, LAYERS, ROLES, SKILLS, SPECIALTIES } from "@/data/profile";
 import { PROJECTS } from "@/data/projects";
 import { SAME_AS, SITE, absoluteUrl } from "@/lib/site";
 
@@ -79,6 +79,7 @@ export function personNode() {
       }),
     ),
     knowsAbout: [
+      ...SPECIALTIES,
       "Systems integration",
       "Business process automation",
       "AI automation",

@@ -1,6 +1,6 @@
 # shreyankjadiya.com
 
-The personal website of [Shreyank Jadiya](https://www.shreyankjadiya.com), a Lead AI Engineer in Toronto who automates and integrates business systems.
+The personal website of [Shreyank Jadiya](https://www.shreyankjadiya.com), a Lead AI Full Stack Engineer in Toronto who automates any system and specializes in Shopify, React Native and Salesforce.
 
 Built with Next.js (App Router), TypeScript, Tailwind CSS and three.js. Every page is static. Deployed on Vercel.
 

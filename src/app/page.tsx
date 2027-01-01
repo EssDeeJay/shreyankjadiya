@@ -2,7 +2,7 @@ import { FlowDiagram } from "@/components/flow-diagram";
 import { JsonLd } from "@/components/json-ld";
 import { StackStory } from "@/components/stack/stack-story";
 import { getBlogPosts } from "@/data/blog";
-import { EDUCATION, HERO, LAYERS, ROLES, SKILLS, SUMMARY } from "@/data/profile";
+import { EDUCATION, HERO, LAYERS, ROLES, SKILLS, SPECIALTY_LINE, SUMMARY } from "@/data/profile";
 import { EXPERIMENTS, PROJECTS } from "@/data/projects";
 import { formatDate } from "@/lib/format";
 import {
@@ -79,13 +79,13 @@ function Hero() {
             </span>
           </span>{" "}
           <span className="hero-headline">
-            I teach <br className="max-sm:hidden" />
-            systems <br />
-            to run <br />
-            themselves.
+            I make <br />
+            any system <br />
+            run itself.
           </span>
         </h1>
         <p className="mt-5 max-w-[33rem] text-soft sm:mt-6 sm:text-lead">{HERO}</p>
+        <p className="mt-3 font-semibold sm:mt-4 sm:text-lead">{SPECIALTY_LINE}</p>
         <div className="mt-7 flex flex-wrap gap-2.5 sm:mt-8 sm:gap-3">
           <a href="#projects" className="button">
             See projects

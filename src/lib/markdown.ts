@@ -1,5 +1,5 @@
 import { getBlogPosts, type Post } from "@/data/blog";
-import { EDUCATION, HERO, LAYERS, ROLES, SKILLS, SUMMARY } from "@/data/profile";
+import { EDUCATION, HERO, LAYERS, ROLES, SKILLS, SPECIALTIES, SUMMARY } from "@/data/profile";
 import { EXPERIMENTS, PROJECTS } from "@/data/projects";
 import { SITE, absoluteUrl } from "@/lib/site";
 
@@ -30,6 +30,7 @@ export function profileMarkdown() {
 > ${SITE.description}
 
 - Role: ${SITE.jobTitle}
+- Specialties: ${SPECIALTIES.join(", ")}
 - Works at: ${ROLES[0].company}, as ${ROLES[0].title}
 - Location: ${SITE.locationLabel}
 - Website: ${SITE.url}

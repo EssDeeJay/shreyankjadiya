@@ -105,7 +105,7 @@
 
   /* ---------- Controls ---------- */
   .button {
-    @apply inline-flex min-h-[3.25rem] items-center rounded-full px-5 font-semibold sm:px-7;
+    @apply inline-flex min-h-[3.25rem] items-center rounded-full px-4 font-semibold min-[400px]:px-5 sm:px-7;
     background: var(--ink);
     color: var(--bg);
     transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -292,7 +292,7 @@
   .hero-headline {
     display: block;
     white-space: nowrap;
-    font-size: min(11.9vw, clamp(2.75rem, min(1.2rem + 6.4vw, 12svh), 6rem));
+    font-size: min(13.4vw, clamp(2.75rem, min(1.5rem + 6.9vw, 13.5svh), 7rem));
     font-stretch: 112%;
     font-weight: 620;
     line-height: 0.97;
@@ -362,7 +362,12 @@
       padding-top: 5.5rem;
     }
     .hero-name {
+      gap: 0.75rem;
       margin-bottom: 1.125rem;
+    }
+    .hero-photo {
+      width: 4.5rem;
+      height: 2.75rem;
     }
     .story-layers {
       --step: 72vh;
