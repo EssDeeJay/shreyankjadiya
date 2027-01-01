@@ -1,7 +1,7 @@
-import { markdownHeaders, renderProfileMarkdown } from "@/lib/discovery";
+import { markdownResponse, profileMarkdown } from "@/lib/markdown";
 
 export const dynamic = "force-static";
 
-export async function GET() {
-  return new Response(renderProfileMarkdown(), { headers: markdownHeaders });
+export function GET() {
+  return markdownResponse(profileMarkdown(), "/");
 }

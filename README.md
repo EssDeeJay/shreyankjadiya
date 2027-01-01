@@ -1,51 +1,86 @@
-<div align="center">
-<img alt="Portfolio" src="https://github.com/dillionverma/portfolio/assets/16860528/57ffca81-3f0a-4425-b31d-094f61725455" width="90%">
-</div>
+# shreyankjadiya.com
 
-# Portfolio [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fdillionverma%2Fportfolio)
+The personal website of [Shreyank Jadiya](https://www.shreyankjadiya.com), a Lead AI Full Stack Engineer in Toronto who automates any system and specializes in Shopify, React Native and Salesforce.
 
-Built with next.js, [shadcn/ui](https://ui.shadcn.com/), and [magic ui](https://magicui.design/), deployed on Vercel.
+Built with Next.js (App Router), TypeScript and Tailwind CSS. Every page is static. Deployed on Vercel.
 
-# Features
+## Run it
 
-- Setup only takes a few minutes by editing the [single config file](./src/data/resume.tsx)
-- Built using Next.js 14, React, Typescript, Shadcn/UI, TailwindCSS, Framer Motion, Magic UI
-- Includes a blog
-- Responsive for different devices
-- Optimized for Next.js and Vercel
+You need Node.js 24 and pnpm 9.15.9.
 
-# Getting Started Locally
+```bash
+nvm use
+corepack enable
+pnpm install
+pnpm dev
+```
 
-Use Node.js 24.x and pnpm 9.15.9 (the version specified in `package.json`).
-If you use nvm, run `nvm install` and `nvm use` in the project directory.
-Vercel uses the Node.js 24.x runtime specified in `package.json` for new deployments.
+The site opens at http://localhost:3000.
 
-1. Clone this repository to your local machine:
+| Command | What it does |
+| --- | --- |
+| `pnpm dev` | Starts the development server |
+| `pnpm build` | Builds the production site |
+| `pnpm start` | Serves the production build |
+| `pnpm lint` | Runs ESLint |
+| `pnpm typecheck` | Runs TypeScript |
 
-   ```bash
-   git clone https://github.com/dillionverma/portfolio
-   ```
+## Change the content
 
-2. Move to the cloned directory
+| To change | Edit |
+| --- | --- |
+| Name, title, phone, email, social links | `src/lib/site.ts` |
+| Headline, introduction, the six layers, jobs, education, skills | `src/data/profile.ts` |
+| Projects, workflow diagrams and experiments | `src/data/projects.ts` |
+| Project screenshots | `public/projects` |
+| The six layer pictures | `tools/layers`, which saves them for `public/layers` |
+| Blog posts | `content/*.mdx` |
 
-   ```bash
-   cd portfolio
-   ```
+The pages, structured data, sitemap, `llms.txt` and markdown versions are all generated from these files. Change a fact once and it changes everywhere.
 
-3. Install dependencies:
+After editing the profile or projects, update `SITE.updated`. After editing a post, update its `updatedAt` date. These dates go into the sitemap and structured data, so only change them when the content really changes.
 
-   ```bash
-   pnpm install
-   ```
+### Add a project
 
-4. Start the local Server:
+Add an entry to `PROJECTS` in `src/data/projects.ts`. Give it an `image` (a screenshot) or a `flow` (a workflow diagram made of nodes and links). A flow needs two positions per node: `wide` for large screens and `tall` for phones.
 
-   ```bash
-   pnpm dev
-   ```
+Add a `page` to give the project its own address at `/projects/[slug]`, with a share image, structured data and a markdown version. Only do this when there is enough first-hand detail to fill a page.
 
-5. Open the [Config file](./src/data/resume.tsx) and make changes
+### Add a blog post
 
-# License
+Create `content/my-post.mdx`. The file name becomes the address.
 
-Licensed under the [MIT license](https://github.com/dillionverma/portfolio/blob/main/LICENSE.md).
+```yaml
+---
+title: "The full title"
+seoTitle: "Up to 42 characters for search results"
+publishedAt: "2027-01-15"
+updatedAt: "2027-01-15"
+summary: "One or two sentences, up to 155 characters."
+topics: ["Shopify", "Prisma"]
+---
+```
+
+## Search engines and AI
+
+| Address | Purpose |
+| --- | --- |
+| `/sitemap.xml` | Every page, with real modification dates and images |
+| `/robots.txt` | Allows all crawlers, and names the AI search, assistant and training agents |
+| `/llms.txt` | Index of the site for language models |
+| `/llms-full.txt` | The whole site in one text file |
+| `/profile.md` | The profile as markdown |
+| `/markdown/blog/*`, `/markdown/projects/*` | Each post and project page as markdown |
+| `/feed.xml` | RSS feed with full articles |
+
+Structured data lives in `src/lib/schema.ts`. Everything links to a single `Person` with the ID `https://www.shreyankjadiya.com/#person`.
+
+The canonical address is `https://www.shreyankjadiya.com`. The version without `www` redirects to it, so keep `www` in `SITE.url`.
+
+## Design
+
+See [DESIGN.md](./DESIGN.md).
+
+## Licence
+
+[MIT](./LICENSE). The first version of this site was based on [Dillion Verma's portfolio template](https://github.com/dillionverma/portfolio). The typeface is [Mona Sans](https://github.com/github/mona-sans) by GitHub, under the SIL Open Font License.

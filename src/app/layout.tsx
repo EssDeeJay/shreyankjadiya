@@ -1,48 +1,39 @@
-import Navbar from "@/components/navbar";
+import { Footer } from "@/components/footer";
+import { Header } from "@/components/header";
 import { ThemeProvider } from "@/components/theme-provider";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import type { Metadata } from "next";
-import "./globals.css";
+import { SITE, absoluteUrl } from "@/lib/site";
 import { Analytics } from "@vercel/analytics/next";
-import { SITE } from "@/lib/site";
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
+import type { ReactNode } from "react";
+import "./globals.css";
+
+const mona = localFont({
+  src: "../fonts/mona-sans.woff2",
+  variable: "--font-mona",
+  weight: "200 900",
+  declarations: [{ prop: "font-stretch", value: "75% 125%" }],
+  display: "swap",
+  adjustFontFallback: "Arial",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   applicationName: SITE.name,
-  title: {
-    default: SITE.title,
-    template: `%s | ${SITE.name}`,
-  },
+  title: { default: SITE.title, template: `%s | ${SITE.name}` },
   description: SITE.description,
-  keywords: [...SITE.keywords],
   authors: [{ name: SITE.name, url: SITE.url }],
   creator: SITE.name,
   publisher: SITE.name,
-  category: "technology",
-  alternates: {
-    canonical: "/",
-    types: {
-      "application/rss+xml": `${SITE.url}/feed.xml`,
-      "text/markdown": `${SITE.url}/profile.md`,
-    },
-  },
   openGraph: {
-    title: SITE.title,
-    description: SITE.description,
-    url: SITE.url,
     siteName: SITE.name,
     locale: SITE.locale,
-    type: "profile",
-    firstName: SITE.firstName,
-    lastName: "Jadiya",
-    images: [
-      {
-        url: "/og",
-        width: 1200,
-        height: 630,
-        alt: `${SITE.name} — Shopify Plus and full-stack developer`,
-      },
-    ],
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    creator: SITE.xHandle,
+    site: SITE.xHandle,
   },
   robots: {
     index: true,
@@ -55,34 +46,35 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  twitter: {
-    title: SITE.title,
-    description: SITE.description,
-    card: "summary_large_image",
-    creator: "@shreyankjadiya",
-    images: ["/og"],
-  },
   formatDetection: { email: false, address: false, telephone: false },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#eceef3" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0b0f" },
+  ],
+};
+
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={SITE.language} className={mona.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
-        <link rel="describedby" href="/llms.txt" />
+        <link rel="describedby" type="text/plain" href={absoluteUrl("/llms.txt")} />
       </head>
-      <body className="min-h-screen bg-background font-sans antialiased max-w-2xl mx-auto py-12 sm:py-24 px-6">
-        <ThemeProvider attribute="class" defaultTheme="light">
-          <TooltipProvider delayDuration={0}>
-            {children}
-            <Navbar />
-          </TooltipProvider>
-          <Analytics />
+      <body>
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
+          <a
+            href="#main"
+            className="sr-only z-40 bg-ink px-4 py-3 text-bg focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+          >
+            Skip to content
+          </a>
+          <Header />
+          <main id="main">{children}</main>
+          <Footer />
         </ThemeProvider>
+        <Analytics />
       </body>
     </html>
   );

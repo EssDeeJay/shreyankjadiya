@@ -1,294 +1,306 @@
-import { HackathonCard } from "@/components/hackathon-card";
-import BlurFade from "@/components/magicui/blur-fade";
-import BlurFadeText from "@/components/magicui/blur-fade-text";
-import { ProjectCard } from "@/components/project-card";
-import { ResumeCard } from "@/components/resume-card";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
-import { DATA } from "@/data/resume";
+import { JsonLd } from "@/components/json-ld";
+import { PlayInView } from "@/components/play-in-view";
+import { ProjectVisual } from "@/components/project-visual";
+import { StackStory } from "@/components/stack/stack-story";
+import { getBlogPosts } from "@/data/blog";
+import { EDUCATION, HERO, LAYERS, ROLES, SKILLS, SPECIALTY_LINE, SUMMARY } from "@/data/profile";
+import { EXPERIMENTS, PROJECTS } from "@/data/projects";
+import { formatDate } from "@/lib/format";
+import {
+  PERSON_ID,
+  WEBSITE_ID,
+  graph,
+  personNode,
+  projectListNode,
+  websiteNode,
+} from "@/lib/schema";
+import { SITE, absoluteUrl } from "@/lib/site";
+import type { Metadata } from "next";
 import Link from "next/link";
-import Markdown from "react-markdown";
-import { SITE } from "@/lib/site";
+import type { CSSProperties } from "react";
 
-const BLUR_FADE_DELAY = 0.04;
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "/",
+    types: {
+      "text/markdown": absoluteUrl("/profile.md"),
+      "application/rss+xml": absoluteUrl("/feed.xml"),
+    },
+  },
+  openGraph: {
+    type: "profile",
+    url: SITE.url,
+    title: SITE.title,
+    description: SITE.description,
+    siteName: SITE.name,
+    locale: SITE.locale,
+    firstName: SITE.firstName,
+    lastName: SITE.lastName,
+    username: SITE.handle,
+  },
+};
 
-export default function Page() {
-  const profileJsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "ProfilePage",
-        "@id": `${SITE.url}/#profile`,
-        url: SITE.url,
-        name: SITE.title,
-        description: SITE.description,
-        inLanguage: "en-CA",
-        mainEntity: { "@id": `${SITE.url}/#person` },
-      },
-      {
-        "@type": "Person",
-        "@id": `${SITE.url}/#person`,
-        name: SITE.name,
-        url: SITE.url,
-        image: `${SITE.url}/me.jpg`,
-        email: `mailto:${SITE.email}`,
-        jobTitle: SITE.jobTitle,
-        description: SITE.profileDescription,
-        homeLocation: {
-          "@type": "Place",
-          name: SITE.location,
-        },
-        sameAs: SITE.sameAs,
-        knowsAbout: [
-          "Shopify Plus",
-          "Shopify app development",
-          "Ecommerce architecture",
-          "Full-stack web development",
-          "Liquid",
-          "React",
-          "Next.js",
-          "Remix",
-          "Node.js",
-          "Web performance",
-        ],
-        alumniOf: {
-          "@type": "CollegeOrUniversity",
-          name: "University of Windsor",
-          url: "https://www.uwindsor.ca",
-        },
-        worksFor: {
-          "@type": "Organization",
-          name: "Greenworks Tools",
-          url: "https://greenworkstools.ca",
-        },
-      },
-      {
-        "@type": "WebSite",
-        "@id": `${SITE.url}/#website`,
-        url: SITE.url,
-        name: SITE.name,
-        description: SITE.description,
-        inLanguage: "en-CA",
-        publisher: { "@id": `${SITE.url}/#person` },
-      },
-    ],
-  };
+const schema = graph(
+  {
+    "@type": "ProfilePage",
+    "@id": `${SITE.url}/#profile`,
+    url: SITE.url,
+    name: SITE.title,
+    description: SITE.description,
+    inLanguage: SITE.language,
+    dateModified: SITE.updated,
+    isPartOf: { "@id": WEBSITE_ID },
+    mainEntity: { "@id": PERSON_ID },
+  },
+  personNode(),
+  websiteNode(),
+  projectListNode(),
+);
+
+function Hero() {
+  return (
+    <div className="page story-hero-inner">
+      <div data-hero-copy className="hero-copy">
+        <h1>
+          <span className="hero-name">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/me-hero.webp" alt="" width={264} height={155} className="hero-photo" />
+            <span>
+              {SITE.name}
+              <span className="sr-only">, </span>
+              <span className="block font-normal text-soft">{SITE.jobTitle}</span>
+            </span>
+          </span>{" "}
+          <span className="hero-headline">
+            I make things <br />
+            that makes a <br />
+            <mark className="highlight">difference</mark>.
+          </span>
+        </h1>
+        <p className="mt-5 max-w-[33rem] text-soft sm:mt-6 sm:text-lead">{HERO}</p>
+        <p className="mt-3 font-semibold sm:mt-4 sm:text-lead">{SPECIALTY_LINE}</p>
+        <div className="mt-7 flex flex-wrap gap-2.5 sm:mt-8 sm:gap-3">
+          <a href="#projects" className="button">
+            See projects
+          </a>
+          <a href={SITE.phone.href} className="button button-quiet">
+            <span className="sr-only">Call </span>
+            {SITE.phone.label}
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default async function HomePage() {
+  const posts = await getBlogPosts();
 
   return (
-    <main className="flex flex-col min-h-[100dvh] space-y-10">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(profileJsonLd).replace(/</g, "\\u003c"),
-        }}
+    // One element, so the router knows where the top of the page is.
+    <div>
+      <JsonLd data={schema} />
+      <PlayInView />
+
+      <StackStory
+        layers={LAYERS}
+        heading="The six layers I build to automate a business"
+        hero={<Hero />}
       />
-      <section id="hero">
-        <div className="mx-auto w-full max-w-2xl space-y-8">
-          <div className="gap-2 flex justify-between">
-            <div className="flex-col flex flex-1 space-y-1.5">
-              <h1>
-                <BlurFadeText
-                  delay={BLUR_FADE_DELAY}
-                  className="text-3xl font-bold tracking-tighter sm:text-4xl xl:text-5xl/none"
-                  yOffset={8}
-                  text={`Hi, I'm ${DATA.name.split(" ")[0]} 👋`}
-                />
-              </h1>
-              <BlurFadeText
-                className="max-w-[600px] md:text-xl"
-                delay={BLUR_FADE_DELAY}
-                text={DATA.description}
-              />
-            </div>
-            <BlurFade delay={BLUR_FADE_DELAY}>
-              <Avatar className="size-28 border">
-                <AvatarImage alt={DATA.name} src={DATA.avatarUrl} />
-                <AvatarFallback>{DATA.initials}</AvatarFallback>
-              </Avatar>
-            </BlurFade>
-          </div>
+
+      <section aria-labelledby="about" className="page section grid items-center gap-x-20 gap-y-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/me-1040.webp"
+          srcSet="/me-560.webp 560w, /me-1040.webp 1040w"
+          sizes="(min-width: 1080px) 500px, 100vw"
+          alt={`${SITE.name}, smiling outdoors in a cap, glasses and a green plaid jacket`}
+          width={1040}
+          height={1040}
+          loading="lazy"
+          decoding="async"
+          className="w-full max-w-[34rem] rounded-[1.75rem]"
+        />
+        <div>
+          <h2 id="about" className="display-m">
+            About Shreyank Jadiya
+          </h2>
+          <p className="statement mt-8">
+            {SUMMARY[0]}
+          </p>
+          <p className="mt-8 max-w-[38rem] text-soft">{SUMMARY[1]}</p>
         </div>
       </section>
-      <section id="about">
-        <BlurFade delay={BLUR_FADE_DELAY * 3}>
-          <h2 className="text-xl font-bold">About Shreyank Jadiya</h2>
-        </BlurFade>
-        <BlurFade delay={BLUR_FADE_DELAY * 4}>
-          <div className="prose max-w-full text-pretty font-sans text-sm text-muted-foreground dark:prose-invert">
-            <Markdown>{DATA.summary}</Markdown>
-          </div>
-        </BlurFade>
-      </section>
-      <section id="work">
-        <div className="flex min-h-0 flex-col gap-y-3">
-          <BlurFade delay={BLUR_FADE_DELAY * 5}>
-            <h2 className="text-xl font-bold">Work Experience</h2>
-          </BlurFade>
-          {DATA.work.map((work, id) => (
-            <BlurFade
-              key={work.company}
-              delay={BLUR_FADE_DELAY * 6 + id * 0.05}
-            >
-              <ResumeCard
-                key={work.company}
-                logoUrl={work.logoUrl}
-                altText={work.company}
-                title={work.company}
-                subtitle={work.title}
-                href={work.href}
-                badges={work.badges}
-                period={`${work.start} - ${work.end ?? "Present"}`}
-                description={work.description}
-              />
-            </BlurFade>
-          ))}
-        </div>
-      </section>
-      <section id="education">
-        <div className="flex min-h-0 flex-col gap-y-3">
-          <BlurFade delay={BLUR_FADE_DELAY * 7}>
-            <h2 className="text-xl font-bold">Education</h2>
-          </BlurFade>
-          {DATA.education.map((education, id) => (
-            <BlurFade
-              key={education.school}
-              delay={BLUR_FADE_DELAY * 8 + id * 0.05}
-            >
-              <ResumeCard
-                key={education.school}
-                href={education.href}
-                logoUrl={education.logoUrl}
-                altText={education.school}
-                title={education.school}
-                subtitle={education.degree}
-                period={`${education.start} - ${education.end}`}
-              />
-            </BlurFade>
-          ))}
-        </div>
-      </section>
-      <section id="skills">
-        <div className="flex min-h-0 flex-col gap-y-3">
-          <BlurFade delay={BLUR_FADE_DELAY * 9}>
-            <h2 className="text-xl font-bold">Skills</h2>
-          </BlurFade>
-          <div className="flex flex-wrap gap-1">
-            {DATA.skills.map((skill, id) => (
-              <BlurFade key={skill} delay={BLUR_FADE_DELAY * 10 + id * 0.05}>
-                <Badge key={skill}>{skill}</Badge>
-              </BlurFade>
-            ))}
-          </div>
-        </div>
-      </section>
-      <section id="projects">
-        <div className="space-y-12 w-full py-12">
-          <BlurFade delay={BLUR_FADE_DELAY * 11}>
-            <div className="flex flex-col items-center justify-center space-y-4 text-center">
-              <div className="space-y-2">
-                <div className="inline-block rounded-lg bg-foreground text-background px-3 py-1 text-sm">
-                  My Projects
+
+      <section aria-labelledby="projects" className="page section">
+        <h2 id="projects" className="display-l max-w-[15ch]">
+          Automation and integration projects
+        </h2>
+        <ol className="deck" style={{ "--count": PROJECTS.length } as CSSProperties}>
+          {PROJECTS.map((project, i) => (
+            <li key={project.slug} id={project.slug} style={{ "--i": i, "--glow": project.glow } as CSSProperties}>
+              <article className="deck-card">
+                <div className="deck-text">
+                  <div>
+                    <p className="text-small text-soft">{project.status}</p>
+                    <h3 className="display-m mt-2">{project.title}</h3>
+                    <p className="mt-4">{project.text}</p>
+                    <ul className="ticks mt-5">
+                      {project.points.map((point) => (
+                        <li key={point}>{point}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div>
+                    <p className="text-small text-soft">
+                      <span className="sr-only">Built with </span>
+                      {project.tech.join(", ")}
+                    </p>
+                    {(project.links || project.page) && (
+                      <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+                        {project.links?.map((link, n) => (
+                          <a
+                            key={link.url}
+                            href={link.url}
+                            rel="noopener"
+                            className={n ? "button button-quiet -ml-2.5" : "button"}
+                          >
+                            {link.label}
+                          </a>
+                        ))}
+                        {project.page && (
+                          <Link
+                            href={`/projects/${project.slug}`}
+                            className="ulink inline-flex min-h-[2.75rem] items-center"
+                            aria-label={`How it’s built: ${project.title}`}
+                          >
+                            How it’s built
+                          </Link>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 </div>
-                <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl">
-                  Check out my latest work
-                </h2>
-                <p className="text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                  I&apos;ve worked on a variety of projects, from simple
-                  websites to complex web applications. Here are a few of my
-                  recent ventures.
-                </p>
-              </div>
-            </div>
-          </BlurFade>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 max-w-[800px] mx-auto">
-            {DATA.projects.map((project, id) => (
-              <BlurFade
-                key={project.title}
-                delay={BLUR_FADE_DELAY * 12 + id * 0.05}
-              >
-                <ProjectCard
-                  href={project.href}
-                  key={project.title}
-                  title={project.title}
-                  description={project.description}
-                  dates={project.dates}
-                  tags={project.technologies}
-                  image={project.image}
-                  video={project.video}
-                  links={project.links}
-                />
-              </BlurFade>
-            ))}
-          </div>
-        </div>
+                <ProjectVisual project={project} />
+              </article>
+            </li>
+          ))}
+        </ol>
       </section>
-      <section id="hackathons">
-        <div className="space-y-12 w-full py-12">
-          <BlurFade delay={BLUR_FADE_DELAY * 13}>
-            <div className="flex flex-col items-center justify-center space-y-4 text-center">
-              <div className="space-y-2">
-                <div className="inline-block rounded-lg bg-foreground text-background px-3 py-1 text-sm">
-                  Built as Hobby
-                </div>
-                <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl">
-                  Building things that makes a difference.
-                </h2>
-                <p className="text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                  I like to make things that makes a difference. My hands are never tired until i make something
-                  that amazes me. In my spare time, I explore the world of web with exiciting self projects and
-                  learn by self. Learning by self allows me to see my mistakes and find the solution on my own to 
-                  grow quickly and keep things in mind while working for production projects. Below are some of
-                  the latest ideas I have been working. I have also included the links to github for it.
-                </p>
-              </div>
-            </div>
-          </BlurFade>
-          <BlurFade delay={BLUR_FADE_DELAY * 14}>
-            <ul className="mb-4 ml-4 divide-y divide-dashed border-l">
-              {DATA.hackathons.map((project, id) => (
-                <BlurFade
-                  key={project.title + project.dates}
-                  delay={BLUR_FADE_DELAY * 15 + id * 0.05}
-                >
-                  <HackathonCard
-                    title={project.title}
-                    description={project.description}
-                    location={project.location}
-                    dates={project.dates}
-                    image={project.image}
-                    links={project.links}
-                  />
-                </BlurFade>
-              ))}
-            </ul>
-          </BlurFade>
+
+      <section aria-labelledby="work" className="page section grid gap-x-20 gap-y-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div>
+          <h2 id="work" className="display-l lg:sticky lg:top-32">
+            Experience
+          </h2>
         </div>
-      </section>
-      <section id="contact">
-        <div className="grid items-center justify-center gap-4 px-4 text-center md:px-6 w-full py-12">
-          <BlurFade delay={BLUR_FADE_DELAY * 16}>
-            <div className="space-y-3">
-              <div className="inline-block rounded-lg bg-foreground text-background px-3 py-1 text-sm">
-                Contact
-              </div>
-              <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl">
-                Get in Touch
-              </h2>
-              <p className="mx-auto max-w-[600px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                Want to chat or discuss a project? Just shoot me a dm{" "}
-                <Link
-                  href={DATA.contact.social.email.url}
-                  className="text-blue-500 hover:underline"
-                >
-                  shoot a direct email
-                </Link>{" "}
-                and I&apos;ll respond whenever I can. I will ignore all
-                spammings.
+        <ol className="timeline">
+          {ROLES.map((role) => (
+            <li key={role.company}>
+              <p className="text-small text-soft">
+                {role.start} to {role.end}
               </p>
-            </div>
-          </BlurFade>
-        </div>
+              <h3 className="display-m mt-1">
+                <a href={role.url} rel="noopener" className="hover-line">
+                  {role.company}
+                </a>
+              </h3>
+              <p className="mt-2 font-semibold">{role.title}</p>
+              <p className="text-soft">{role.location}</p>
+              <ul className="mt-5 grid gap-3 text-soft">
+                {role.text.map((text) => (
+                  <li key={text}>{text}</li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
       </section>
-    </main>
+
+      <section aria-labelledby="experiments" className="page section">
+        <div className="grid gap-x-20 gap-y-6 lg:grid-cols-2">
+          <h2 id="experiments" className="display-l">
+            Experiments
+          </h2>
+          <p className="self-end text-soft">
+            Smaller tools I’ve built or prototyped to test an idea. What works
+            goes into production projects.
+          </p>
+        </div>
+        <ul className="hobby mt-14">
+          {EXPERIMENTS.map((project) => (
+            <li key={project.title}>
+              <h3 className="display-s">{project.title}</h3>
+              <p className="mt-3 text-soft">{project.text}</p>
+              <p className="mt-3 text-small text-soft">
+                <span className="sr-only">Built with </span>
+                {project.tech}
+              </p>
+              {project.url && (
+                <a
+                  href={project.url}
+                  rel="noopener"
+                  className="ulink mt-2 inline-flex min-h-[2.75rem] items-center"
+                  aria-label={`View on GitHub: ${project.title}`}
+                >
+                  View on GitHub
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="skills" className="page section">
+        <h2 id="skills" className="display-l">
+          Skills
+        </h2>
+        <ul className="skills mt-10">
+          {SKILLS.map((skill) => (
+            <li key={skill}>{skill}</li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="education" className="page section grid gap-x-20 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <h2 id="education" className="display-l">
+          Education
+        </h2>
+        <ul className="rows">
+          {EDUCATION.map((item) => (
+            <li key={item.credential}>
+              <div>
+                <h3 className="text-lead font-semibold">{item.credential}</h3>
+                <p className="mt-1 text-soft">{item.school}</p>
+              </div>
+              <p className="text-small text-soft">{item.period}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="blog" className="page section grid gap-x-20 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <h2 id="blog" className="display-l">
+          From the blog
+        </h2>
+        <ul className="rows">
+          {posts.slice(0, 4).map((post) => (
+            <li key={post.slug}>
+              <div>
+                <h3 className="text-lead font-semibold">
+                  <Link href={`/blog/${post.slug}`} className="hover-line">
+                    {post.title}
+                  </Link>
+                </h3>
+                <p className="mt-1 text-soft">{post.summary}</p>
+              </div>
+              <p className="text-small text-soft">
+                <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
   );
 }

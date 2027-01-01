@@ -1,71 +1,110 @@
-import fs from "fs";
+import fs from "node:fs";
+import path from "node:path";
+import type { Element, Root } from "hast";
 import matter from "gray-matter";
-import path from "path";
 import rehypePrettyCode from "rehype-pretty-code";
+import rehypeSlug from "rehype-slug";
 import rehypeStringify from "rehype-stringify";
+import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
 import { unified } from "unified";
 
-function getMDXFiles(dir: string) {
-  return fs.readdirSync(dir).filter((file) => path.extname(file) === ".mdx");
+const CONTENT_DIR = path.join(process.cwd(), "content");
+const WORDS_PER_MINUTE = 220;
+
+export type Post = {
+  slug: string;
+  title: string;
+  /** Shorter title for the browser tab and search results. */
+  seoTitle: string;
+  summary: string;
+  publishedAt: string;
+  updatedAt: string;
+  topics: string[];
+  words: number;
+  minutes: number;
+  html: string;
+  raw: string;
+};
+
+/**
+ * Real sizes of the screenshots hosted on S3. With width and height set, the
+ * browser reserves the space and the text doesn't jump when they load.
+ */
+const IMAGE_SIZES: Record<string, [number, number]> = {
+  "ss_shopify_app.PNG": [1269, 54],
+  "ss_mongo_connect.PNG": [1367, 1263],
+  "ss_mongo_ip_config.PNG": [3806, 1492],
+};
+
+function rehypeImages() {
+  return (tree: Root) => {
+    const visit = (node: Root | Element) => {
+      for (const child of node.children) {
+        if (child.type !== "element") continue;
+        if (child.tagName === "img") {
+          const file = String(child.properties.src).split("/").pop() ?? "";
+          const size = IMAGE_SIZES[file];
+          child.properties.loading = "lazy";
+          child.properties.decoding = "async";
+          if (size) [child.properties.width, child.properties.height] = size;
+        }
+        visit(child);
+      }
+    };
+    visit(tree);
+  };
 }
 
-export async function markdownToHTML(markdown: string) {
-  const p = await unified()
+async function markdownToHtml(markdown: string) {
+  const file = await unified()
     .use(remarkParse)
+    .use(remarkGfm)
     .use(remarkRehype)
+    .use(rehypeSlug)
+    .use(rehypeImages)
     .use(rehypePrettyCode, {
-      // https://rehype-pretty.pages.dev/#usage
-      theme: {
-        light: "min-light",
-        dark: "min-dark",
-      },
+      theme: { light: "github-light-high-contrast", dark: "github-dark" },
       keepBackground: false,
     })
     .use(rehypeStringify)
     .process(markdown);
-
-  return p.toString();
+  return String(file);
 }
 
-export async function getPost(slug: string) {
-  if (!/^[a-z0-9-]+$/.test(slug)) {
-    throw new Error("Invalid blog slug");
-  }
-
-  const filePath = path.join("content", `${slug}.mdx`);
-  if (!fs.existsSync(filePath)) {
-    throw new Error("Blog post not found");
-  }
-
-  const source = fs.readFileSync(filePath, "utf-8");
-  const { content: rawContent, data: metadata } = matter(source);
-  const content = await markdownToHTML(rawContent);
+async function readPost(slug: string): Promise<Post> {
+  const source = fs.readFileSync(path.join(CONTENT_DIR, `${slug}.mdx`), "utf8");
+  const { content, data } = matter(source);
+  const words = content.split(/\s+/).filter(Boolean).length;
   return {
-    source: content,
-    rawContent,
-    metadata,
     slug,
+    title: data.title,
+    seoTitle: data.seoTitle ?? data.title,
+    summary: data.summary,
+    publishedAt: data.publishedAt,
+    updatedAt: data.updatedAt ?? data.publishedAt,
+    topics: data.topics ?? [],
+    words,
+    minutes: Math.max(1, Math.round(words / WORDS_PER_MINUTE)),
+    html: await markdownToHtml(content),
+    raw: content,
   };
 }
 
-async function getAllPosts(dir: string) {
-  const mdxFiles = getMDXFiles(dir);
-  return Promise.all(
-    mdxFiles.map(async (file) => {
-      const slug = path.basename(file, path.extname(file));
-      const { metadata, source, rawContent } = await getPost(slug);
-      return {
-        metadata,
-        slug,
-        source,
-        rawContent,
-      };
-    })
-  );
+function getSlugs() {
+  return fs
+    .readdirSync(CONTENT_DIR)
+    .filter((file) => file.endsWith(".mdx"))
+    .map((file) => path.basename(file, ".mdx"));
 }
 
+/** Newest first. */
 export async function getBlogPosts() {
-  return getAllPosts(path.join(process.cwd(), "content"));
+  const posts = await Promise.all(getSlugs().map(readPost));
+  return posts.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+}
+
+export async function getPost(slug: string) {
+  return getSlugs().includes(slug) ? readPost(slug) : undefined;
 }
