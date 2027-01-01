@@ -8,7 +8,16 @@ export const ogSize = { width: 1200, height: 630 };
 const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file));
 
 /** Share image: the page title beside the six-layer store. */
-export function ogImage({ title, footer }: { title: string; footer: string }) {
+export function ogImage({
+  title,
+  footer,
+  highlight,
+}: {
+  title: string;
+  footer: string;
+  /** One word of the title to mark. */
+  highlight?: string;
+}) {
   const stack = `data:image/png;base64,${read("src/assets/stack.png").toString("base64")}`;
   return new ImageResponse(
     (
@@ -36,13 +45,32 @@ export function ogImage({ title, footer }: { title: string; footer: string }) {
           <div
             style={{
               display: "flex",
+              flexWrap: "wrap",
               fontSize: title.length > 44 ? 58 : 72,
               fontWeight: 700,
               lineHeight: 1.04,
               letterSpacing: "-0.04em",
             }}
           >
-            {title}
+            {highlight
+              ? title.split(" ").map((word) => {
+                  const marked = word.startsWith(highlight);
+                  return (
+                    <div key={word} style={{ display: "flex", marginRight: "0.24em" }}>
+                      <div
+                        style={
+                          marked
+                            ? { display: "flex", padding: "0 0.14em 0.06em", borderRadius: 12, background: "#ff5a1f", color: "#0a0b0f" }
+                            : { display: "flex" }
+                        }
+                      >
+                        {marked ? highlight : word}
+                      </div>
+                      {marked && word.slice(highlight.length)}
+                    </div>
+                  );
+                })
+              : title}
           </div>
           <div style={{ display: "flex", fontSize: 27, color: "#a9afbe" }}>{footer}</div>
         </div>

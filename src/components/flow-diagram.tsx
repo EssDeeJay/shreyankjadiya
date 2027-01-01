@@ -1,6 +1,8 @@
 import type { Flow, FlowNode } from "@/data/projects";
 import {
   Boxes,
+  ChartNoAxesColumn,
+  CodeXml,
   FileSearch,
   Megaphone,
   MessageCircle,
@@ -8,7 +10,9 @@ import {
   PlugZap,
   RefreshCw,
   ShoppingBag,
+  Smartphone,
   Sparkles,
+  TabletSmartphone,
   Tag,
   UsersRound,
   Workflow,
@@ -28,6 +32,10 @@ const ICONS: Record<FlowNode["icon"], LucideIcon> = {
   shopper: MessageCircle,
   agent: Sparkles,
   reply: MessagesSquare,
+  phone: Smartphone,
+  tablet: TabletSmartphone,
+  code: CodeXml,
+  chart: ChartNoAxesColumn,
 };
 
 const TILE = 84;

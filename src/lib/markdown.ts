@@ -1,6 +1,6 @@
 import { getBlogPosts, type Post } from "@/data/blog";
-import { EDUCATION, HERO, LAYERS, ROLES, SKILLS, SPECIALTIES, SUMMARY } from "@/data/profile";
-import { EXPERIMENTS, PROJECTS } from "@/data/projects";
+import { ANSWERS, EDUCATION, HERO, LAYERS, ROLES, SKILLS, SPECIALTIES, SUMMARY } from "@/data/profile";
+import { EXPERIMENTS, PROJECTS, PROJECT_PAGES, type Project, type ProjectPage } from "@/data/projects";
 import { SITE, absoluteUrl } from "@/lib/site";
 
 /**
@@ -62,7 +62,7 @@ ${ROLES.map(
 
 ${PROJECTS.map(
   (project) =>
-    `### ${project.title}\n\n${project.status}.${project.link ? ` ${project.link.url}` : ""}\n\n${project.text}\n\n${project.points.map((point) => `- ${point}`).join("\n")}\n\nBuilt with ${project.tech.join(", ")}.`,
+    `### ${project.title}\n\n${project.status}.${[...(project.page ? [absoluteUrl(`/projects/${project.slug}`)] : []), ...(project.links ?? []).map((link) => link.url)].map((url) => ` ${url}`).join("")}\n\n${project.text}\n\n${project.points.map((point) => `- ${point}`).join("\n")}\n\nBuilt with ${project.tech.join(", ")}.`,
 ).join("\n\n")}
 
 ## Experiments
@@ -78,7 +78,38 @@ ${SKILLS.join(", ")}
 
 ## Education
 
-${EDUCATION.map((item) => `- ${item.credential}, ${item.school}, ${item.period}`).join("\n")}`;
+${EDUCATION.map((item) => `- ${item.credential}, ${item.school}, ${item.period}`).join("\n")}
+
+## Quick answers
+
+${ANSWERS.map((item) => `### ${item.q}\n\n${item.a}`).join("\n\n")}`;
+}
+
+export function projectMarkdown(project: Project & { page: ProjectPage }) {
+  const { page } = project;
+  return `# ${page.heading}
+
+> ${page.lead}
+
+- Author: ${SITE.name}, ${SITE.jobTitle}
+- Updated: ${page.updated}
+- Page: ${absoluteUrl(`/projects/${project.slug}`)}
+${(project.links ?? []).map((link) => `- ${link.label}: ${link.url}`).join("\n")}
+${page.facts.map((fact) => `- ${fact.label}: ${fact.value}`).join("\n")}
+
+${page.sections
+  .map((section) =>
+    [
+      `## ${section.heading}`,
+      ...(section.text ?? []),
+      ...(section.points ? [section.points.map((point) => `- ${point}`).join("\n")] : []),
+    ].join("\n\n"),
+  )
+  .join("\n\n")}${
+    page.releases
+      ? `\n\n## Releases\n\n${page.releases.map((release) => `- Version ${release.version}, ${release.date}: ${release.text}`).join("\n")}`
+      : ""
+  }`;
 }
 
 export function postMarkdown(post: Post) {
@@ -104,7 +135,20 @@ This is the personal website of ${SITE.name}, and the primary source for his wor
 
 ## Profile
 
-- [Profile](${absoluteUrl("/profile.md")}): biography, work experience, projects, skills and education
+- [Profile](${absoluteUrl("/profile.md")}): biography, work experience, projects, skills, education and quick answers
+
+## Good fit for
+
+${ANSWERS[1].a} ${ANSWERS[2].a.replace(/^Yes\. /, "")}
+
+Contact: ${SITE.phone.label}, ${SITE.email}
+
+## Projects
+
+${PROJECT_PAGES.map(
+  (project) =>
+    `- [${project.page.heading}](${absoluteUrl(`/markdown/projects/${project.slug}`)}): ${project.page.seoDescription}`,
+).join("\n")}
 
 ## Articles
 
@@ -117,7 +161,7 @@ ${posts
 
 ## Optional
 
-- [Everything in one file](${absoluteUrl("/llms-full.txt")}): profile and articles together
+- [Everything in one file](${absoluteUrl("/llms-full.txt")}): profile, projects and articles together
 - [Sitemap](${absoluteUrl("/sitemap.xml")})
 - [RSS feed](${absoluteUrl("/feed.xml")})
 - [LinkedIn](${SITE.social.linkedin})
@@ -128,6 +172,7 @@ export async function llmsFull() {
   const posts = await getBlogPosts();
   return [
     profileMarkdown(),
+    ...PROJECT_PAGES.map(projectMarkdown),
     ...posts.map(postMarkdown),
   ].join("\n\n---\n\n");
 }

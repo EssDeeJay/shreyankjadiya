@@ -1,8 +1,8 @@
-import { FlowDiagram } from "@/components/flow-diagram";
 import { JsonLd } from "@/components/json-ld";
+import { ProjectVisual } from "@/components/project-visual";
 import { StackStory } from "@/components/stack/stack-story";
 import { getBlogPosts } from "@/data/blog";
-import { EDUCATION, HERO, LAYERS, ROLES, SKILLS, SPECIALTY_LINE, SUMMARY } from "@/data/profile";
+import { ANSWERS, EDUCATION, HERO, LAYERS, ROLES, SKILLS, SPECIALTY_LINE, SUMMARY } from "@/data/profile";
 import { EXPERIMENTS, PROJECTS } from "@/data/projects";
 import { formatDate } from "@/lib/format";
 import {
@@ -10,6 +10,7 @@ import {
   WEBSITE_ID,
   graph,
   personNode,
+  answersNode,
   projectListNode,
   websiteNode,
 } from "@/lib/schema";
@@ -55,6 +56,7 @@ const schema = graph(
   personNode(),
   websiteNode(),
   projectListNode(),
+  answersNode(),
 );
 
 function Hero() {
@@ -79,9 +81,9 @@ function Hero() {
             </span>
           </span>{" "}
           <span className="hero-headline">
-            I make <br />
-            any system <br />
-            run itself.
+            I make things <br />
+            that make a <br />
+            <mark className="highlight">difference</mark>.
           </span>
         </h1>
         <p className="mt-5 max-w-[33rem] text-soft sm:mt-6 sm:text-lead">{HERO}</p>
@@ -159,22 +161,32 @@ export default async function HomePage() {
                       <span className="sr-only">Built with </span>
                       {project.tech.join(", ")}
                     </p>
-                    {project.link && (
-                      <a href={project.link.url} rel="noopener" className="button mt-5">
-                        {project.link.label}
-                      </a>
+                    {(project.links || project.page) && (
+                      <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+                        {project.links?.map((link, n) => (
+                          <a
+                            key={link.url}
+                            href={link.url}
+                            rel="noopener"
+                            className={n ? "button button-quiet -ml-2.5" : "button"}
+                          >
+                            {link.label}
+                          </a>
+                        ))}
+                        {project.page && (
+                          <Link
+                            href={`/projects/${project.slug}`}
+                            className="ulink inline-flex min-h-[2.75rem] items-center"
+                            aria-label={`How it’s built: ${project.title}`}
+                          >
+                            How it’s built
+                          </Link>
+                        )}
+                      </div>
                     )}
                   </div>
                 </div>
-                {project.flow && <FlowDiagram flow={project.flow} id={project.slug} />}
-                {project.image && (
-                  <Image
-                    {...project.image}
-                    alt={project.image.alt}
-                    sizes="(min-width: 1000px) 780px, 100vw"
-                    className="deck-image"
-                  />
-                )}
+                <ProjectVisual project={project} />
               </article>
             </li>
           ))}
@@ -270,6 +282,31 @@ export default async function HomePage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section aria-labelledby="answers" className="page section grid gap-x-20 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div>
+          <h2 id="answers" className="display-l lg:sticky lg:top-32">
+            Quick answers
+          </h2>
+        </div>
+        <dl className="answers">
+          {ANSWERS.map((item) => (
+            <div key={item.q}>
+              <dt className="text-lead font-semibold">{item.q}</dt>
+              <dd className="mt-2 text-soft">
+                <p>{item.a}</p>
+                {item.link && (
+                  <p>
+                    <Link href={item.link.href} className="ulink inline-flex min-h-[2.75rem] items-center text-ink">
+                      {item.link.label}
+                    </Link>
+                  </p>
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
       <section aria-labelledby="blog" className="page section grid gap-x-20 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">

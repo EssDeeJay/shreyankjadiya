@@ -30,7 +30,7 @@ The site opens at http://localhost:3000.
 | To change | Edit |
 | --- | --- |
 | Name, title, phone, email, social links | `src/lib/site.ts` |
-| Introduction, the six layers, jobs, education, skills | `src/data/profile.ts` |
+| Headline, introduction, the six layers, jobs, education, skills, quick answers | `src/data/profile.ts` |
 | Projects, workflow diagrams and experiments | `src/data/projects.ts` |
 | Project screenshots | `public/projects` |
 | Blog posts | `content/*.mdx` |
@@ -42,6 +42,8 @@ After editing the profile or projects, update `SITE.updated`. After editing a po
 ### Add a project
 
 Add an entry to `PROJECTS` in `src/data/projects.ts`. Give it an `image` (a screenshot) or a `flow` (a workflow diagram made of nodes and links). A flow needs two positions per node: `wide` for large screens and `tall` for phones.
+
+Add a `page` to give the project its own address at `/projects/[slug]`, with a share image, structured data and a markdown version. Only do this when there is enough first-hand detail to fill a page.
 
 ### Add a blog post
 
@@ -67,7 +69,7 @@ topics: ["Shopify", "Prisma"]
 | `/llms.txt` | Index of the site for language models |
 | `/llms-full.txt` | The whole site in one text file |
 | `/profile.md` | The profile as markdown |
-| `/markdown/blog/*` | Each post as markdown |
+| `/markdown/blog/*`, `/markdown/projects/*` | Each post and project page as markdown |
 | `/feed.xml` | RSS feed with full articles |
 
 Structured data lives in `src/lib/schema.ts`. Everything links to a single `Person` with the ID `https://www.shreyankjadiya.com/#person`.

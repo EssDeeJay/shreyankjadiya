@@ -26,6 +26,8 @@ Blue and orange come from the 3D object. Each project card also has its own glow
 
 One family: Mona Sans, a variable font with weight and width axes. Headings are slightly wide (112%) at weight 620 with tight tracking. Body text is 18px. Nothing is smaller than 16px.
 
+One word in the headline is marked like a highlighter, in the orange of the 3D object. Use it only there and on the share image.
+
 ## The 3D scene
 
 - `src/components/stack/scene.ts` runs the scene: camera, lights and movement. `layers.ts` builds the six layers, `textures.ts` draws their screens, and `kit.ts` holds the shared shapes and finishes.

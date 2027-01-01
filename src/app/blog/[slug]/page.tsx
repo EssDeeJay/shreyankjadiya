@@ -91,7 +91,14 @@ export default async function PostPage({ params }: Props) {
             . {post.minutes} min read.
           </p>
           <div className="article mt-14" dangerouslySetInnerHTML={{ __html: post.html }} />
-          <p className="mt-16 border-t border-line pt-6">
+          <p className="mt-16 border-t border-line pt-6 text-soft">
+            Written by{" "}
+            <Link href="/" className="ulink text-ink">
+              {SITE.name}
+            </Link>
+            , a {SITE.jobTitle} in Toronto who specializes in Shopify, React Native and Salesforce.
+          </p>
+          <p className="mt-4">
             <Link href="/blog" className="ulink">
               All articles
             </Link>

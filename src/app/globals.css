@@ -292,11 +292,21 @@
   .hero-headline {
     display: block;
     white-space: nowrap;
-    font-size: min(13.4vw, clamp(2.75rem, min(1.5rem + 6.9vw, 13.5svh), 7rem));
+    font-size: min(13.4vw, clamp(2.75rem, min(1.55rem + 5.3vw, 12.5svh), 5.9rem));
     font-stretch: 112%;
     font-weight: 620;
     line-height: 0.97;
     letter-spacing: -0.045em;
+  }
+
+  /* A highlighter over one word, in the orange of the 3D object. */
+  .highlight {
+    display: inline-block;
+    margin-top: 0.08em;
+    padding: 0.02em 0.14em 0.1em;
+    border-radius: 0.16em;
+    background: linear-gradient(#ff5a1f, #ff5a1f) 0 0 / 100% 100% no-repeat;
+    color: #0a0b0f;
   }
 
   /* One screen of scrolling opens one layer. The text stays pinned. */
@@ -612,6 +622,41 @@
     color: var(--accent);
   }
 
+  .answers > div {
+    padding-block: 1.625rem;
+    border-top: 1px solid var(--line);
+  }
+  .answers > div:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  /* ---------- Project pages ---------- */
+  .facts {
+    display: grid;
+    gap: 1.25rem 2.5rem;
+    border-top: 1px solid var(--line);
+    padding-top: 1.75rem;
+  }
+  @media (min-width: 640px) {
+    .facts {
+      grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    }
+  }
+  .project-visual {
+    display: grid;
+    justify-items: center;
+    padding: clamp(1rem, 0.4rem + 3vw, 3.5rem);
+    border: 1px solid var(--line);
+    border-radius: clamp(1.25rem, 1rem + 1vw, 2.25rem);
+    background:
+      radial-gradient(70% 100% at 50% 100%, color-mix(in srgb, var(--glow) 55%, transparent), transparent 75%),
+      var(--raise);
+  }
+  .project-visual > * {
+    width: 100%;
+    max-width: 52rem;
+  }
+
   .rows {
     border-bottom: 1px solid var(--line);
   }
@@ -706,6 +751,16 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  @keyframes mark {
+    from {
+      background-size: 0 100%;
+      color: var(--ink);
+    }
+  }
+  .highlight {
+    animation: mark 0.7s 0.35s cubic-bezier(0.65, 0, 0.35, 1) both;
+  }
+
   @keyframes pulse {
     55%,
     to {

@@ -1,5 +1,5 @@
-import { EDUCATION, LAYERS, ROLES, SKILLS, SPECIALTIES } from "@/data/profile";
-import { PROJECTS } from "@/data/projects";
+import { ANSWERS, EDUCATION, LAYERS, ROLES, SKILLS, SPECIALTIES } from "@/data/profile";
+import { PROJECTS, type Project, type ProjectPage } from "@/data/projects";
 import { SAME_AS, SITE, absoluteUrl } from "@/lib/site";
 
 /**
@@ -79,7 +79,12 @@ export function personNode() {
       }),
     ),
     knowsAbout: [
-      ...SPECIALTIES,
+      // Named as things with an address, so "Shopify" can't be mistaken.
+      ...SPECIALTIES.map((name) => ({
+        "@type": "Thing",
+        name,
+        sameAs: `https://en.wikipedia.org/wiki/${name.replace(" ", "_")}`,
+      })),
       "Systems integration",
       "Business process automation",
       "AI automation",
@@ -127,14 +132,79 @@ export function projectListNode() {
       item: {
         "@type": "CreativeWork",
         name: project.title,
-        url: project.link?.url ?? `${SITE.url}/#${project.slug}`,
+        url: project.page
+          ? absoluteUrl(`/projects/${project.slug}`)
+          : `${SITE.url}/#${project.slug}`,
         description: project.text,
         keywords: project.tech.join(", "),
         ...(project.image && { image: absoluteUrl(project.image.src) }),
+        ...(project.links && { sameAs: project.links.map((link) => link.url) }),
         contributor: { "@id": PERSON_ID },
       },
     })),
   };
+}
+
+export function answersNode() {
+  return {
+    "@type": "FAQPage",
+    "@id": `${SITE.url}/#answers`,
+    url: `${SITE.url}/#answers`,
+    name: `Questions about ${SITE.name}`,
+    about: { "@id": PERSON_ID },
+    mainEntity: ANSWERS.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  };
+}
+
+/** A project page, and the app it describes. */
+export function projectNodes(project: Project & { page: ProjectPage }) {
+  const { page } = project;
+  const url = absoluteUrl(`/projects/${project.slug}`);
+  return [
+    {
+      "@type": "TechArticle",
+      "@id": `${url}#article`,
+      headline: page.heading,
+      description: page.seoDescription,
+      url,
+      mainEntityOfPage: url,
+      image: `${url}/opengraph-image`,
+      datePublished: page.published,
+      dateModified: page.updated,
+      inLanguage: SITE.language,
+      keywords: project.tech.join(", "),
+      author: personRef,
+      publisher: personRef,
+      isPartOf: { "@id": WEBSITE_ID },
+      ...(page.app && { about: { "@id": `${url}#app` } }),
+    },
+    ...(page.app
+      ? [
+          {
+            "@type": page.app.type,
+            "@id": `${url}#app`,
+            name: page.app.name,
+            description: project.text,
+            applicationCategory: "ShoppingApplication",
+            operatingSystem: page.app.operatingSystem,
+            ...(page.app.version && { softwareVersion: page.app.version }),
+            offers: { "@type": "Offer", price: 0, priceCurrency: "CAD" },
+            sameAs: project.links?.map((link) => link.url),
+            publisher: {
+              "@type": "Organization",
+              name: "Greenworks Tools Canada",
+              url: "https://greenworkstools.ca/",
+            },
+            contributor: personRef,
+          },
+        ]
+      : []),
+    breadcrumbs([{ name: project.title, path: `/projects/${project.slug}` }]),
+  ];
 }
 
 export function graph(...nodes: object[]) {

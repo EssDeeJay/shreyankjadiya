@@ -23,8 +23,11 @@ const AI_AGENTS = [
   "Applebot",
   "Applebot-Extended",
   "meta-externalagent",
+  "meta-externalfetcher",
+  "meta-webindexer",
   "Amazonbot",
   "MistralAI-User",
+  "MistralAI-Index",
   "DuckAssistBot",
   // Copilot reads the Bing index. Common Crawl feeds many open models.
   "Bingbot",

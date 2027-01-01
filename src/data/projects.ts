@@ -2,7 +2,8 @@ export type FlowNode = {
   id: string;
   icon:
     | "store" | "plug" | "people" | "boxes" | "workflow" | "tag"
-    | "search" | "repeat" | "megaphone" | "shopper" | "agent" | "reply";
+    | "search" | "repeat" | "megaphone" | "shopper" | "agent" | "reply"
+    | "phone" | "tablet" | "code" | "chart";
   title: string;
   note?: string;
   color: string;
@@ -23,6 +24,27 @@ export type Flow = {
   links: Array<[from: string, to: string, kind?: "both" | "tool"]>;
 };
 
+/** A longer page at /projects/[slug]. Only for projects with enough to say. */
+export type ProjectPage = {
+  /** Page title and description in search results. */
+  seoTitle: string;
+  seoDescription: string;
+  heading: string;
+  /** Answers "what is it?" straight away. */
+  lead: string;
+  facts: Array<{ label: string; value: string }>;
+  sections: Array<{ heading: string; text?: string[]; points?: string[] }>;
+  releases?: Array<{ version: string; date: string; text: string }>;
+  app?: {
+    type: "MobileApplication" | "WebApplication";
+    name: string;
+    operatingSystem: string;
+    version?: string;
+  };
+  published: string;
+  updated: string;
+};
+
 export type Project = {
   slug: string;
   title: string;
@@ -31,7 +53,9 @@ export type Project = {
   text: string;
   points: string[];
   tech: string[];
-  link?: { url: string; label: string };
+  links?: Array<{ url: string; label: string }>;
+  /** Set when the project has its own page. */
+  page?: ProjectPage;
   image?: { src: string; width: number; height: number; alt: string };
   flow?: Flow;
   /** Glow behind the picture. */
@@ -60,6 +84,95 @@ export const PROJECTS: readonly Project[] = [
         { id: "sap", icon: "boxes", title: "SAP", note: "ERP", color: "#ff5a1f", wide: [606, 322], tall: [272, 442] },
       ],
       links: [["shopify", "custom", "both"], ["custom", "salesforce", "both"], ["custom", "sap", "both"]],
+    },
+  },
+  {
+    slug: "greenworks-app",
+    title: "Greenworks shopping app",
+    status: "Greenworks Tools, live on iPhone, iPad and Android",
+    text: "A React Native app that puts the Greenworks Canada store on your phone. One codebase covers both platforms, and it runs on the same Shopify store as the website.",
+    points: [
+      "Browse, compare, check out and track orders",
+      "Sale, order and back-in-stock notifications",
+      "Live chat, product FAQs and the Parts Finder",
+    ],
+    tech: ["React Native", "Expo", "Shopify", "Firebase", "Push notifications"],
+    links: [
+      { url: "https://apps.apple.com/ca/app/greenworks-tools-canada/id6752257294", label: "App Store" },
+      { url: "https://play.google.com/store/apps/details?id=com.anonymous.greenworks", label: "Google Play" },
+    ],
+    page: {
+      seoTitle: "Greenworks Shopping App in React Native",
+      seoDescription:
+        "How the Greenworks Tools Canada shopping app is built: React Native and Expo, connected to Shopify, with notifications, live chat and a parts finder.",
+      heading: "Building the Greenworks shopping app in React Native",
+      lead: "Greenworks Tools Canada is a shopping app for iPhone, iPad and Android. I develop it at Greenworks with React Native and Expo, and it runs on the same Shopify store as the website.",
+      facts: [
+        { label: "Platforms", value: "iPhone, iPad and Android" },
+        { label: "Built with", value: "React Native, Expo, Shopify, Firebase" },
+        { label: "My role", value: "Full Stack Developer at Greenworks" },
+        { label: "Releases", value: "On the App Store since late 2025. Version 1.5 came out in December 2026" },
+      ],
+      sections: [
+        {
+          heading: "One codebase, two stores",
+          text: [
+            "The app is written once in React Native and Expo, then released to the App Store and Google Play. A feature or a fix reaches iPhone and Android customers from the same code, so the two don’t drift apart.",
+            "Releasing it is part of the work too: app updates and distribution through both stores.",
+          ],
+        },
+        {
+          heading: "Shopify stays in charge",
+          text: [
+            "Products, prices, carts and orders all come from Shopify, the same store that runs the website. The team updates a product once, and it’s right in both places.",
+            "The app handles sign-in, browsing, search, cart and checkout on top of that, with localization built in.",
+          ],
+        },
+        {
+          heading: "What an app does better",
+          text: ["A website waits for you to come back. An app can reach you when something you care about changes."],
+          points: [
+            "Order updates, sale alerts and back-in-stock notifications",
+            "Links that open straight to a product, and are easy to share",
+            "Live chat with support, in the app",
+            "One-tap order cancellation while an order can still be changed",
+            "Product comparison and product FAQs",
+            "The Parts Finder, for replacement parts for tools you already own",
+          ],
+        },
+        {
+          heading: "Keeping it fast",
+          text: [
+            "Most releases have included performance work alongside the new features, and the latest one improved search. Firebase analytics shows how people use the app.",
+          ],
+        },
+      ],
+      releases: [
+        { version: "1.5", date: "2026-12-16", text: "Parts Finder, product comparison, product FAQs, link sharing, improved search" },
+        { version: "1.4", date: "2026-08-18", text: "Order and sale notifications, one-tap cancellation, new home screen, better chat" },
+        { version: "1.1", date: "2026-03-14", text: "Back-in-stock notifications and live chat with support" },
+      ],
+      app: {
+        type: "MobileApplication",
+        name: "Greenworks Tools Canada",
+        operatingSystem: "iOS, iPadOS, Android",
+        version: "1.5",
+      },
+      published: "2027-01-01",
+      updated: "2027-01-01",
+    },
+    glow: "#2c8a3c",
+    flow: {
+      alt: "One React Native codebase runs on iPhone, iPad and Android, and connects to Shopify for products and checkout and to Firebase for analytics.",
+      size: { wide: [720, 470], tall: [360, 560] },
+      nodes: [
+        { id: "ios", icon: "tablet", title: "iPhone, iPad", note: "App Store", color: "#f4f5f8", dark: true, wide: [112, 92], tall: [88, 64] },
+        { id: "android", icon: "phone", title: "Android", note: "Google Play", color: "#ffc02e", dark: true, wide: [112, 322], tall: [272, 64] },
+        { id: "app", icon: "code", title: "React Native", note: "One codebase", color: "#2a72ff", wide: [360, 205], tall: [180, 252] },
+        { id: "shopify", icon: "store", title: "Shopify", note: "Products, cart", color: "#1f9d61", wide: [608, 92], tall: [88, 442] },
+        { id: "firebase", icon: "chart", title: "Firebase", note: "Analytics", color: "#ff5a1f", wide: [608, 322], tall: [272, 442] },
+      ],
+      links: [["ios", "app", "both"], ["android", "app", "both"], ["app", "shopify", "both"], ["app", "firebase"]],
     },
   },
   {
@@ -123,7 +236,48 @@ export const PROJECTS: readonly Project[] = [
       "Alternates and replacements for older parts",
     ],
     tech: ["Shopify", "API integrations", "JavaScript", "Liquid"],
-    link: { url: "https://greenworkstools.ca/pages/parts-finder", label: "Open the Parts Finder" },
+    links: [{ url: "https://greenworkstools.ca/pages/parts-finder", label: "Open the Parts Finder" }],
+    page: {
+      seoTitle: "Greenworks Parts Finder on Shopify",
+      seoDescription:
+        "How Shreyank Jadiya built the Greenworks Parts Finder: a Shopify parts search with numbered diagrams, SKU lookup and replacement parts.",
+      heading: "Greenworks Parts Finder",
+      lead: "The Parts Finder helps owners find and order the exact part that broke, starting from a model number. I built it at Greenworks on Shopify, with API integrations that bring in parts, diagrams and alternates.",
+      facts: [
+        { label: "Where", value: "greenworkstools.ca, and the Greenworks app" },
+        { label: "Built with", value: "Shopify, Liquid, JavaScript, API integrations" },
+        { label: "My role", value: "Full Stack Developer at Greenworks" },
+      ],
+      sections: [
+        {
+          heading: "The problem",
+          text: [
+            "When a tool breaks, the owner knows what they’re holding. They rarely know the part number of the small plastic piece that snapped off inside it. A normal store search is no help, because it expects you to know what the thing is called.",
+            "The Parts Finder starts from what people do have: the model number on the label, a part number from an old invoice, or just the kind of tool and its voltage.",
+          ],
+        },
+        {
+          heading: "What it does",
+          points: [
+            "Searches by model number, part number or SKU, with filters for product group and voltage",
+            "Splits each tool into assemblies, each with its own exploded diagram",
+            "Matches the numbered markers on a diagram to the rows of the parts list",
+            "Shows price, availability and add to cart for each part, right in the list",
+            "Offers alternates and replacements when the original isn’t available",
+          ],
+        },
+        {
+          heading: "How it works",
+          text: [
+            "Parts, diagrams and alternates arrive through API integrations and are matched to products in Shopify. That way a marker on a drawing leads to something you can buy.",
+            "It works the same way on a phone, which matters when you’re standing next to the mower. In December 2026 it also came to the Greenworks app.",
+          ],
+        },
+      ],
+      app: { type: "WebApplication", name: "Greenworks Parts Finder", operatingSystem: "Any web browser" },
+      published: "2027-01-01",
+      updated: "2027-01-01",
+    },
     image: {
       src: "/projects/parts-finder.webp",
       width: 930,
@@ -165,3 +319,7 @@ export const EXPERIMENTS: readonly Experiment[] = [
     url: "https://github.com/EssDeeJay/shopify-checkout-test-app",
   },
 ];
+
+export const PROJECT_PAGES = PROJECTS.filter(
+  (project): project is Project & { page: ProjectPage } => Boolean(project.page),
+);

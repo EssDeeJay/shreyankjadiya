@@ -1,5 +1,5 @@
 import { getBlogPosts } from "@/data/blog";
-import { PROJECTS } from "@/data/projects";
+import { PROJECTS, PROJECT_PAGES } from "@/data/projects";
 import { SITE, absoluteUrl } from "@/lib/site";
 import type { MetadataRoute } from "next";
 
@@ -17,6 +17,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ...PROJECTS.flatMap((project) => (project.image ? [absoluteUrl(project.image.src)] : [])),
       ],
     },
+    ...PROJECT_PAGES.map((project) => ({
+      url: absoluteUrl(`/projects/${project.slug}`),
+      lastModified: project.page.updated,
+      ...(project.image && { images: [absoluteUrl(project.image.src)] }),
+    })),
     { url: absoluteUrl("/blog"), lastModified: newestPost },
     ...posts.map((post) => ({
       url: absoluteUrl(`/blog/${post.slug}`),
