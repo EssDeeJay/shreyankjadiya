@@ -1,5 +1,3 @@
-import { SITE } from "@/lib/site";
-
 /** Everything about Shreyank that appears on the site. */
 
 export const HEADLINE = "I make things that makes a difference.";
@@ -172,45 +170,9 @@ export const SKILLS = [
   "Git and GitHub",
 ] as const;
 
-export type Answer = { q: string; a: string; link?: { href: string; label: string } };
-
-/**
- * Short, complete answers to what people and AI assistants ask. They're in the
- * third person so that each one still makes sense when it's quoted by itself.
- */
-export const ANSWERS: readonly Answer[] = [
-  {
-    q: "Who is Shreyank Jadiya?",
-    a: "Shreyank Jadiya is a Lead AI Full Stack Engineer in Toronto, Canada. He connects and automates business systems, and specializes in Shopify, React Native and Salesforce.",
-  },
-  {
-    q: "What kind of work is he a good fit for?",
-    a: "Getting systems such as Shopify, Salesforce and SAP to share data. Automating repeat jobs with n8n and AI agents. Building Shopify Plus stores, private Shopify apps and React Native shopping apps.",
-  },
-  {
-    q: "Can he automate systems outside his specialties?",
-    a: "Yes. If a system has an API, webhooks or a way to export data, he can usually connect it. He uses n8n where a ready-made connector does the job, and writes a custom integration where it doesn’t.",
-  },
-  {
-    q: "Does he build mobile apps?",
-    a: "Yes. He develops the Greenworks Tools Canada shopping app for iPhone, iPad and Android with React Native and Expo. It runs on the same Shopify store as the website.",
-    link: { href: "/projects/greenworks-app", label: "How the app is built" },
-  },
-  {
-    q: "Does he build AI agents?",
-    a: "Yes. He has built a prototype shopping assistant that answers from a store’s own product data, using OpenAI, Shopify MCP and n8n. It’s in testing.",
-  },
-  {
-    q: "Where has he worked?",
-    a: "He has been a Full Stack Developer at Greenworks Tools since November 2023. Before that he was a Shopify developer at Umbra from August 2020, and a web developer at Village Juicery from July 2019.",
-  },
-  {
-    q: "What did he study?",
-    a: "He has a Master of Engineering in Electrical and Computer Engineering from the University of Windsor, and a Bachelor of Engineering in Electrical Engineering from Babaria Institute of Technology.",
-  },
-  {
-    q: "How can I contact him?",
-    a: `Call ${SITE.phone.label} or email ${SITE.email}. He’s also on LinkedIn.`,
-    link: { href: SITE.social.linkedin, label: "Shreyank on LinkedIn" },
-  },
-];
+/** What to contact him about. Used in the text versions that AI agents read. */
+export const GOOD_FIT = [
+  "Getting systems such as Shopify, Salesforce and SAP to share data",
+  "Automating repeat jobs with n8n and AI agents, in any system with an API, webhooks or a way to export data",
+  "Building Shopify Plus stores, private Shopify apps and React Native shopping apps",
+] as const;

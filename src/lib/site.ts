@@ -18,7 +18,7 @@ export const SITE = {
   jobTitle: "Lead AI Full Stack Engineer",
   title: "Shreyank Jadiya | Lead AI Full Stack Engineer in Toronto",
   description:
-    "Shreyank Jadiya is a Lead AI Full Stack Engineer in Toronto who automates any business system and specializes in Shopify, React Native and Salesforce.",
+    "Shreyank Jadiya is a Lead AI Full Stack Engineer in Toronto. He automates any system and specializes in Shopify, React Native and Salesforce. Get in touch.",
   email: "shreyankjadiya120@gmail.com",
   phone: { label: "+1 226 961 5077", href: "tel:+12269615077", schema: "+1-226-961-5077" },
   image: { path: "/me.jpg", width: 1200, height: 1200 },

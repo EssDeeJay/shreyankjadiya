@@ -600,14 +600,6 @@
     color: var(--accent);
   }
 
-  .answers > div {
-    padding-block: 1.625rem;
-    border-top: 1px solid var(--line);
-  }
-  .answers > div:last-child {
-    border-bottom: 1px solid var(--line);
-  }
-
   /* ---------- Project pages ---------- */
   .facts {
     display: grid;

@@ -3,7 +3,7 @@ import { PlayInView } from "@/components/play-in-view";
 import { ProjectVisual } from "@/components/project-visual";
 import { StackStory } from "@/components/stack/stack-story";
 import { getBlogPosts } from "@/data/blog";
-import { ANSWERS, EDUCATION, HERO, LAYERS, ROLES, SKILLS, SPECIALTY_LINE, SUMMARY } from "@/data/profile";
+import { EDUCATION, HERO, LAYERS, ROLES, SKILLS, SPECIALTY_LINE, SUMMARY } from "@/data/profile";
 import { EXPERIMENTS, PROJECTS } from "@/data/projects";
 import { formatDate } from "@/lib/format";
 import {
@@ -11,7 +11,6 @@ import {
   WEBSITE_ID,
   graph,
   personNode,
-  answersNode,
   projectListNode,
   websiteNode,
 } from "@/lib/schema";
@@ -56,7 +55,6 @@ const schema = graph(
   personNode(),
   websiteNode(),
   projectListNode(),
-  answersNode(),
 );
 
 function Hero() {
@@ -279,31 +277,6 @@ export default async function HomePage() {
             </li>
           ))}
         </ul>
-      </section>
-
-      <section aria-labelledby="answers" className="page section grid gap-x-20 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <div>
-          <h2 id="answers" className="display-l lg:sticky lg:top-32">
-            Quick answers
-          </h2>
-        </div>
-        <dl className="answers">
-          {ANSWERS.map((item) => (
-            <div key={item.q}>
-              <dt className="text-lead font-semibold">{item.q}</dt>
-              <dd className="mt-2 text-soft">
-                <p>{item.a}</p>
-                {item.link && (
-                  <p>
-                    <Link href={item.link.href} className="ulink inline-flex min-h-[2.75rem] items-center text-ink">
-                      {item.link.label}
-                    </Link>
-                  </p>
-                )}
-              </dd>
-            </div>
-          ))}
-        </dl>
       </section>
 
       <section aria-labelledby="blog" className="page section grid gap-x-20 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">

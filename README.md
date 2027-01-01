@@ -30,7 +30,7 @@ The site opens at http://localhost:3000.
 | To change | Edit |
 | --- | --- |
 | Name, title, phone, email, social links | `src/lib/site.ts` |
-| Headline, introduction, the six layers, jobs, education, skills, quick answers | `src/data/profile.ts` |
+| Headline, introduction, the six layers, jobs, education, skills | `src/data/profile.ts` |
 | Projects, workflow diagrams and experiments | `src/data/projects.ts` |
 | Project screenshots | `public/projects` |
 | The six layer pictures | `tools/layers`, which saves them for `public/layers` |

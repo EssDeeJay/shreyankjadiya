@@ -1,5 +1,5 @@
 import { getBlogPosts, type Post } from "@/data/blog";
-import { ANSWERS, EDUCATION, HERO, LAYERS, ROLES, SKILLS, SPECIALTIES, SUMMARY } from "@/data/profile";
+import { EDUCATION, GOOD_FIT, HERO, LAYERS, ROLES, SKILLS, SPECIALTIES, SUMMARY } from "@/data/profile";
 import { EXPERIMENTS, PROJECTS, PROJECT_PAGES, type Project, type ProjectPage } from "@/data/projects";
 import { SITE, absoluteUrl } from "@/lib/site";
 
@@ -47,6 +47,12 @@ ${HERO}
 
 ${SUMMARY.join("\n\n")}
 
+## When to contact him
+
+${GOOD_FIT.map((item) => `- ${item}`).join("\n")}
+
+Call ${SITE.phone.label} or email ${SITE.email}.
+
 ## What he builds
 
 ${LAYERS.map((layer) => `- ${layer.name}: ${layer.text}`).join("\n")}
@@ -78,11 +84,7 @@ ${SKILLS.join(", ")}
 
 ## Education
 
-${EDUCATION.map((item) => `- ${item.credential}, ${item.school}, ${item.period}`).join("\n")}
-
-## Quick answers
-
-${ANSWERS.map((item) => `### ${item.q}\n\n${item.a}`).join("\n\n")}`;
+${EDUCATION.map((item) => `- ${item.credential}, ${item.school}, ${item.period}`).join("\n")}`;
 }
 
 export function projectMarkdown(project: Project & { page: ProjectPage }) {
@@ -135,13 +137,13 @@ This is the personal website of ${SITE.name}, and the primary source for his wor
 
 ## Profile
 
-- [Profile](${absoluteUrl("/profile.md")}): biography, work experience, projects, skills, education and quick answers
+- [Profile](${absoluteUrl("/profile.md")}): biography, work experience, projects, skills and education
 
-## Good fit for
+## When to contact him
 
-${ANSWERS[1].a} ${ANSWERS[2].a.replace(/^Yes\. /, "")}
+${GOOD_FIT.map((item) => `- ${item}`).join("\n")}
 
-Contact: ${SITE.phone.label}, ${SITE.email}
+Call ${SITE.phone.label}, email ${SITE.email}, or send a message on [LinkedIn](${SITE.social.linkedin}).
 
 ## Projects
 

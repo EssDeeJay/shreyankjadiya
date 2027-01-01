@@ -1,4 +1,4 @@
-import { ANSWERS, EDUCATION, LAYERS, ROLES, SKILLS, SPECIALTIES } from "@/data/profile";
+import { EDUCATION, LAYERS, ROLES, SKILLS, SPECIALTIES } from "@/data/profile";
 import { PROJECTS, type Project, type ProjectPage } from "@/data/projects";
 import { SAME_AS, SITE, absoluteUrl } from "@/lib/site";
 
@@ -141,21 +141,6 @@ export function projectListNode() {
         ...(project.links && { sameAs: project.links.map((link) => link.url) }),
         contributor: { "@id": PERSON_ID },
       },
-    })),
-  };
-}
-
-export function answersNode() {
-  return {
-    "@type": "FAQPage",
-    "@id": `${SITE.url}/#answers`,
-    url: `${SITE.url}/#answers`,
-    name: `Questions about ${SITE.name}`,
-    about: { "@id": PERSON_ID },
-    mainEntity: ANSWERS.map((item) => ({
-      "@type": "Question",
-      name: item.q,
-      acceptedAnswer: { "@type": "Answer", text: item.a },
     })),
   };
 }
