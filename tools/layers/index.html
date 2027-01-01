@@ -1,0 +1,35 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Layer pictures</title>
+<style>
+  @font-face {
+    font-family: Mona;
+    src: url(../../src/fonts/mona-sans.woff2);
+    font-weight: 200 900;
+  }
+  body {
+    margin: 2rem;
+    background: #0a0b0f;
+    color: #f4f5f8;
+    font: 18px Mona, sans-serif;
+  }
+  img {
+    width: min(100%, 40rem);
+    display: block;
+  }
+</style>
+<button>Save the six pictures</button>
+<main></main>
+<script src="out.js"></script>
+<script>
+  render(2800).then(({ pictures, corner }) => {
+    document.querySelector("main").append(
+      ...pictures.map((src) => Object.assign(new Image(), { src })),
+      `Label corner: ${corner.map((n) => n.toFixed(4)).join(", ")}`,
+    );
+    document.querySelector("button").onclick = () =>
+      pictures.forEach((href, i) =>
+        Object.assign(document.createElement("a"), { href, download: `${i + 1}.png` }).click(),
+      );
+  });
+</script>

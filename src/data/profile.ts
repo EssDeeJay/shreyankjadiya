@@ -2,7 +2,7 @@ import { SITE } from "@/lib/site";
 
 /** Everything about Shreyank that appears on the site. */
 
-export const HEADLINE = "I make things that make a difference.";
+export const HEADLINE = "I make things that makes a difference.";
 
 /** The word that gets the highlighter in the headline and the share image. */
 export const HEADLINE_HIGHLIGHT = "difference";

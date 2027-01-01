@@ -1,6 +1,5 @@
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
-import { SmoothScroll } from "@/components/smooth-scroll";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SITE, absoluteUrl } from "@/lib/site";
 import { Analytics } from "@vercel/analytics/next";
@@ -59,7 +58,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang={SITE.language} className={mona.variable} suppressHydrationWarning>
+    <html lang={SITE.language} className={mona.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <link rel="describedby" type="text/plain" href={absoluteUrl("/llms.txt")} />
       </head>
@@ -71,7 +70,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           >
             Skip to content
           </a>
-          <SmoothScroll />
           <Header />
           <main id="main">{children}</main>
           <Footer />

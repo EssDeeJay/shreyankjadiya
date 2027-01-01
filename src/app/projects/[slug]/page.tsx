@@ -1,4 +1,5 @@
 import { JsonLd } from "@/components/json-ld";
+import { PlayInView } from "@/components/play-in-view";
 import { ProjectVisual } from "@/components/project-visual";
 import { PROJECT_PAGES } from "@/data/projects";
 import { formatDate } from "@/lib/format";
@@ -54,6 +55,7 @@ export default async function ProjectPage({ params }: Props) {
   return (
     <article className="page pb-20 pt-36 lg:pt-44">
       <JsonLd data={graph(...projectNodes(project))} />
+      <PlayInView />
       <header>
         <h1 className="display-l max-w-[18ch]">{page.heading}</h1>
         <p className="mt-7 max-w-[42rem] text-lead text-soft">{page.lead}</p>

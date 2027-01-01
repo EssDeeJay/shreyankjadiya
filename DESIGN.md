@@ -28,14 +28,22 @@ One family: Mona Sans, a variable font with weight and width axes. Headings are 
 
 One word in the headline is marked like a highlighter, in the orange of the 3D object. Use it only there and on the share image.
 
-## The 3D scene
+## The six-layer object
 
-- `src/components/stack/scene.ts` runs the scene: camera, lights and movement. `layers.ts` builds the six layers, `textures.ts` draws their screens, and `kit.ts` holds the shared shapes and finishes.
-- `src/components/stack/stack-story.tsx` connects it to the page. One number, `progress`, goes from -1 (the whole object) to 5 (the last layer) as you scroll. Every position comes from it, so nothing jumps.
-- Pieces that share a finish are merged into one mesh, which keeps each layer to a few draw calls.
-- three.js loads after the page is ready. Until then `public/stack.webp` shows. Devices without a graphics card keep a still image, `public/stack-open.webp`, and never download three.js.
-- It stops drawing when it's off screen, and draws fewer pixels while moving on slower graphics hardware. It's always sharp when it stops.
-- The layer names and text live in `src/data/profile.ts`, in the same order as the scene.
+- It looks 3D but it's six pictures, drawn once by `tools/layers`. Visitors never run any 3D, so it costs their device almost nothing.
+- `src/components/stack/stack-story.tsx` prints the pictures and the text. `setup.ts` works out their size and position before the first paint.
+- Scrolling drives the movement through the browser's own scroll animations, which run on the graphics card without a script. Older browsers use a small scroll listener.
+- Nothing on the page moves while nobody is scrolling.
+- The layer names and text live in `src/data/profile.ts`, in the same order as the pictures.
+
+## Speed
+
+The site should feel instant on an old laptop. Before adding an effect, check that it doesn't:
+
+- keep running when nobody is touching the page
+- use blur, large masks or live 3D
+- take over the browser's own scrolling
+- load a library for something CSS can do
 
 ## Small screens
 
@@ -43,10 +51,9 @@ Layer text is pinned in a see-through panel at the bottom of the screen, and the
 
 ## Motion
 
-- The object opens once on load, then follows the scroll and the pointer.
-- Mouse-wheel scrolling is smoothed with Lenis. Touch screens keep their own scrolling.
-- The About statement lights up word by word. The experience timeline draws itself. Project cards stack as you scroll.
-- Data moves along the lines in the workflow diagrams.
+- The object opens once on load, then follows the scroll.
+- The experience timeline draws itself. Project cards stack as you scroll.
+- Data moves along the lines in a workflow diagram a few times when it comes into view, then stops.
 - With reduced motion turned on, nothing moves by itself.
 
 ## Writing

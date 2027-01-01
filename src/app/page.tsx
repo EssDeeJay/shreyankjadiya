@@ -1,4 +1,5 @@
 import { JsonLd } from "@/components/json-ld";
+import { PlayInView } from "@/components/play-in-view";
 import { ProjectVisual } from "@/components/project-visual";
 import { StackStory } from "@/components/stack/stack-story";
 import { getBlogPosts } from "@/data/blog";
@@ -16,7 +17,6 @@ import {
 } from "@/lib/schema";
 import { SITE, absoluteUrl } from "@/lib/site";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 
@@ -65,15 +65,8 @@ function Hero() {
       <div data-hero-copy className="hero-copy">
         <h1>
           <span className="hero-name">
-            <Image
-              src="/me-close.jpg"
-              alt=""
-              width={802}
-              height={471}
-              sizes="120px"
-              preload
-              className="hero-photo"
-            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/me-hero.webp" alt="" width={264} height={155} className="hero-photo" />
             <span>
               {SITE.name}
               <span className="sr-only">, </span>
@@ -82,7 +75,7 @@ function Hero() {
           </span>{" "}
           <span className="hero-headline">
             I make things <br />
-            that make a <br />
+            that makes a <br />
             <mark className="highlight">difference</mark>.
           </span>
         </h1>
@@ -106,8 +99,10 @@ export default async function HomePage() {
   const posts = await getBlogPosts();
 
   return (
-    <>
+    // One element, so the router knows where the top of the page is.
+    <div>
       <JsonLd data={schema} />
+      <PlayInView />
 
       <StackStory
         layers={LAYERS}
@@ -116,12 +111,16 @@ export default async function HomePage() {
       />
 
       <section aria-labelledby="about" className="page section grid items-center gap-x-20 gap-y-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <Image
-          src={SITE.image.path}
-          alt={`${SITE.name}, smiling outdoors in a cap, glasses and a green plaid jacket`}
-          width={SITE.image.width}
-          height={SITE.image.height}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/me-1040.webp"
+          srcSet="/me-560.webp 560w, /me-1040.webp 1040w"
           sizes="(min-width: 1080px) 500px, 100vw"
+          alt={`${SITE.name}, smiling outdoors in a cap, glasses and a green plaid jacket`}
+          width={1040}
+          height={1040}
+          loading="lazy"
+          decoding="async"
           className="w-full max-w-[34rem] rounded-[1.75rem]"
         />
         <div>
@@ -129,9 +128,7 @@ export default async function HomePage() {
             About Shreyank Jadiya
           </h2>
           <p className="statement mt-8">
-            {SUMMARY[0].split(" ").map((word, i) => (
-              <span key={i}>{word} </span>
-            ))}
+            {SUMMARY[0]}
           </p>
           <p className="mt-8 max-w-[38rem] text-soft">{SUMMARY[1]}</p>
         </div>
@@ -331,6 +328,6 @@ export default async function HomePage() {
           ))}
         </ul>
       </section>
-    </>
+    </div>
   );
 }

@@ -2,7 +2,7 @@
 
 The personal website of [Shreyank Jadiya](https://www.shreyankjadiya.com), a Lead AI Full Stack Engineer in Toronto who automates any system and specializes in Shopify, React Native and Salesforce.
 
-Built with Next.js (App Router), TypeScript, Tailwind CSS and three.js. Every page is static. Deployed on Vercel.
+Built with Next.js (App Router), TypeScript and Tailwind CSS. Every page is static. Deployed on Vercel.
 
 ## Run it
 
@@ -33,6 +33,7 @@ The site opens at http://localhost:3000.
 | Headline, introduction, the six layers, jobs, education, skills, quick answers | `src/data/profile.ts` |
 | Projects, workflow diagrams and experiments | `src/data/projects.ts` |
 | Project screenshots | `public/projects` |
+| The six layer pictures | `tools/layers`, which saves them for `public/layers` |
 | Blog posts | `content/*.mdx` |
 
 The pages, structured data, sitemap, `llms.txt` and markdown versions are all generated from these files. Change a fact once and it changes everywhere.
