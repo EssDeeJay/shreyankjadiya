@@ -2,9 +2,9 @@
 
 ## The idea
 
-A store, taken apart like a piece of hardware. The home page opens on a 3D object with six layers: storefronts, mobile apps, search and product data, checkout, custom apps, and business systems. As you scroll, each layer opens and explains itself. The top layer is a display showing a real store from the projects below.
+An automated business, taken apart like a piece of hardware. The home page opens on a 3D object with six layers: AI agents, workflow automation, custom integrations, Salesforce and SAP, commerce, and control. As you scroll, each layer opens and explains itself. What people talk to is on top. What keeps it under control is at the bottom.
 
-Everything else stays dark, quiet and spacious, so the object and the project recordings carry the colour.
+Everything else stays dark, quiet and spacious, so the object and the project diagrams carry the colour.
 
 ## Colour
 
@@ -20,7 +20,7 @@ Tokens are CSS variables in `src/app/globals.css`. Dark is the default.
 | `accent` | `#8FB4FF` | `#1B4FD8` | Links in articles, focus, hover |
 | `glow-cool`, `glow-warm` | blue, copper | light blue, peach | Light behind the object and the contact section |
 
-Blue and orange come from the 3D object. Each project card also has a glow taken from that store's own colours.
+Blue and orange come from the 3D object. Each project card also has its own glow. Workflow canvases stay dark in both themes.
 
 ## Type
 
@@ -28,17 +28,23 @@ One family: Mona Sans, a variable font with weight and width axes. Headings are 
 
 ## The 3D scene
 
-- `src/components/stack/scene.ts` builds the object, lights and camera with three.js. No models or textures are downloaded, apart from the screenshot on the display.
-- `src/components/stack/stack-story.tsx` connects it to the page: which layer is open, and where the labels go.
+- `src/components/stack/scene.ts` runs the scene: camera, lights and movement. `layers.ts` builds the six layers, `textures.ts` draws their screens, and `kit.ts` holds the shared shapes and finishes.
+- `src/components/stack/stack-story.tsx` connects it to the page. One number, `progress`, goes from -1 (the whole object) to 5 (the last layer) as you scroll. Every position comes from it, so nothing jumps.
+- Pieces that share a finish are merged into one mesh, which keeps each layer to a few draw calls.
 - three.js loads after the page is ready. Until then `public/stack.webp` shows. Devices without a graphics card keep a still image, `public/stack-open.webp`, and never download three.js.
 - It stops drawing when it's off screen, and lowers its resolution on slower graphics hardware.
 - The layer names and text live in `src/data/profile.ts`, in the same order as the scene.
 
+## Small screens
+
+Layer text is pinned in a see-through panel at the bottom of the screen, and the object is placed in the space above it. Text never travels across the object.
+
 ## Motion
 
 - The object opens once on load, then follows the scroll and the pointer.
-- The About statement lights up word by word. The work timeline draws itself. Project cards stack as you scroll.
-- Recordings play while they're on screen and have a pause button.
+- Mouse-wheel scrolling is smoothed with Lenis. Touch screens keep their own scrolling.
+- The About statement lights up word by word. The experience timeline draws itself. Project cards stack as you scroll.
+- Data moves along the lines in the workflow diagrams.
 - With reduced motion turned on, nothing moves by itself.
 
 ## Writing

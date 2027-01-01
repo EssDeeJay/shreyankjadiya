@@ -1,6 +1,6 @@
 import * as THREE from "three";
 
-/** Textures drawn in code, so the scene needs no image downloads of its own. */
+/** Textures drawn in code, so the scene downloads almost nothing. */
 function canvasTexture(
   width: number,
   height: number,
@@ -16,6 +16,8 @@ function canvasTexture(
   return texture;
 }
 
+type Fill = string | CanvasGradient;
+
 function box(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -23,12 +25,182 @@ function box(
   w: number,
   h: number,
   r: number,
-  fill: string | CanvasGradient,
+  fill: Fill,
 ) {
   ctx.fillStyle = fill;
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
   ctx.fill();
+}
+
+function write(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  size: number,
+  fill: string,
+  font: string,
+  weight = 500,
+) {
+  ctx.font = `${weight} ${size}px ${font}`;
+  ctx.fillStyle = fill;
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, x, y);
+}
+
+/** An AI agent answering a shopper, with the steps it took. */
+export function agentTexture(font: string) {
+  return canvasTexture(1480, 960, (ctx) => {
+    const back = ctx.createLinearGradient(0, 0, 1480, 960);
+    back.addColorStop(0, "#10182f");
+    back.addColorStop(1, "#0a0d18");
+    box(ctx, 0, 0, 1480, 960, 0, back);
+
+    const orb = ctx.createRadialGradient(108, 92, 4, 120, 104, 48);
+    orb.addColorStop(0, "#ffffff");
+    orb.addColorStop(0.35, "#8fb4ff");
+    orb.addColorStop(1, "#1d4fe0");
+    ctx.fillStyle = orb;
+    ctx.beginPath();
+    ctx.arc(120, 104, 42, 0, Math.PI * 2);
+    ctx.fill();
+    write(ctx, "AI agent", 190, 104, 48, "#f4f5f8", font, 650);
+
+    box(ctx, 650, 180, 750, 122, 40, "#2a63f6");
+    write(ctx, "Which battery fits my mower?", 696, 241, 44, "#ffffff", font);
+
+    const steps: Array<[string, string]> = [
+      ["Searched the product catalogue", "#53e0a0"],
+      ["Read the product documents", "#53e0a0"],
+      ["Checked the answer", "#ffc02e"],
+    ];
+    steps.forEach(([text, color], i) => {
+      const y = 372 + i * 92;
+      box(ctx, 78, y, 720, 74, 24, "#1b2440");
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(122, y + 37, 13, 0, Math.PI * 2);
+      ctx.fill();
+      write(ctx, text, 158, y + 38, 36, "#c5cee6", font);
+    });
+
+    box(ctx, 78, 672, 930, 206, 40, "#f4f5f8");
+    write(ctx, "These two are compatible.", 124, 736, 46, "#0e1118", font, 650);
+    write(ctx, "Want me to add one to your cart?", 124, 808, 42, "#4b5264", font);
+  });
+}
+
+/** Dot grid of a workflow canvas. */
+export function gridTexture() {
+  return canvasTexture(1024, 690, (ctx) => {
+    box(ctx, 0, 0, 1024, 690, 0, "#12151e");
+    ctx.fillStyle = "#343b50";
+    for (let x = 28; x < 1024; x += 42)
+      for (let y = 24; y < 690; y += 42) {
+        ctx.beginPath();
+        ctx.arc(x, y, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+  });
+}
+
+export type NodeIcon = "bolt" | "person" | "document" | "spark" | "tag" | "chat";
+
+/** Simple white or dark symbol for the top of a workflow node. */
+export function iconTexture(icon: NodeIcon, color: string) {
+  return canvasTexture(192, 192, (ctx) => {
+    ctx.fillStyle = ctx.strokeStyle = color;
+    ctx.lineWidth = 15;
+    ctx.lineJoin = ctx.lineCap = "round";
+    ctx.beginPath();
+    if (icon === "bolt") {
+      ctx.moveTo(108, 26);
+      ctx.lineTo(50, 108);
+      ctx.lineTo(92, 108);
+      ctx.lineTo(82, 166);
+      ctx.lineTo(142, 82);
+      ctx.lineTo(100, 82);
+      ctx.closePath();
+      ctx.fill();
+    } else if (icon === "person") {
+      ctx.arc(96, 66, 30, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.roundRect(42, 110, 108, 50, [44, 44, 14, 14]);
+      ctx.fill();
+    } else if (icon === "document") {
+      ctx.roundRect(50, 30, 92, 132, 14);
+      ctx.stroke();
+      ctx.beginPath();
+      for (const y of [74, 100, 126]) {
+        ctx.moveTo(74, y);
+        ctx.lineTo(118, y);
+      }
+      ctx.stroke();
+    } else if (icon === "spark") {
+      ctx.moveTo(96, 22);
+      ctx.quadraticCurveTo(104, 88, 170, 96);
+      ctx.quadraticCurveTo(104, 104, 96, 170);
+      ctx.quadraticCurveTo(88, 104, 22, 96);
+      ctx.quadraticCurveTo(88, 88, 96, 22);
+      ctx.fill();
+    } else if (icon === "tag") {
+      ctx.moveTo(36, 44);
+      ctx.lineTo(96, 44);
+      ctx.lineTo(158, 106);
+      ctx.lineTo(104, 160);
+      ctx.lineTo(36, 96);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(72, 78, 11, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.roundRect(28, 42, 136, 88, 28);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(66, 134);
+      ctx.lineTo(62, 162);
+      ctx.lineTo(96, 134);
+      ctx.fill();
+    }
+  });
+}
+
+/** Plain lettering for a plate. */
+export function wordTexture(word: string, font: string, color = "#ffffff") {
+  return canvasTexture(640, 128, (ctx) => {
+    ctx.textAlign = "center";
+    write(ctx, word, 320, 68, 92, color, font, 650);
+  });
+}
+
+/** Run log on the control layer. */
+export function logTexture(font: string) {
+  return canvasTexture(760, 740, (ctx) => {
+    box(ctx, 0, 0, 760, 740, 0, "#0b0f1a");
+    write(ctx, "Workflow runs", 52, 74, 46, "#f4f5f8", font, 650);
+    const rows: Array<[string, string, string]> = [
+      ["Tag new customer", "Done", "#53e0a0"],
+      ["Sync to Salesforce", "Done", "#53e0a0"],
+      ["SKU lookup", "Done", "#53e0a0"],
+      ["Sync to SAP", "Review", "#ffc02e"],
+      ["Chatbot reply", "Done", "#53e0a0"],
+    ];
+    rows.forEach(([name, state, color], i) => {
+      const y = 140 + i * 112;
+      box(ctx, 40, y, 680, 92, 22, "#171d2e");
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(86, y + 46, 13, 0, Math.PI * 2);
+      ctx.fill();
+      write(ctx, name, 120, y + 47, 36, "#dfe5f3", font);
+      ctx.textAlign = "right";
+      write(ctx, state, 690, y + 47, 34, color, font, 600);
+      ctx.textAlign = "left";
+    });
+  });
 }
 
 /** A shopping app: header, hero, product grid, tab bar. */
@@ -64,8 +236,7 @@ export function boardTexture() {
     box(ctx, 0, 0, 1024, 692, 0, "#042c22");
     let seed = 7;
     const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
+    ctx.lineCap = ctx.lineJoin = "round";
     for (let i = 0; i < 74; i++) {
       let x = Math.round((random() * 1024) / 24) * 24;
       let y = Math.round((random() * 692) / 24) * 24;
@@ -102,18 +273,17 @@ export function boardTexture() {
 /** Payment card face. */
 export function cardTexture() {
   return canvasTexture(860, 540, (ctx) => {
-    const face = ctx.createLinearGradient(0, 0, 860, 540);
-    face.addColorStop(0, "#ff7a2a");
-    face.addColorStop(0.55, "#f23a1d");
-    face.addColorStop(1, "#a5122e");
-    box(ctx, 0, 0, 860, 540, 0, face);
+    const sheen = ctx.createLinearGradient(0, 0, 860, 540);
+    sheen.addColorStop(0, "#ff7a2a");
+    sheen.addColorStop(0.55, "#f23a1d");
+    sheen.addColorStop(1, "#a5122e");
+    box(ctx, 0, 0, 860, 540, 0, sheen);
     ctx.globalAlpha = 0.16;
-    ctx.fillStyle = "#ffffff";
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 34;
     for (let i = 0; i < 5; i++) {
       ctx.beginPath();
       ctx.arc(820, 40, 150 + i * 105, 0, Math.PI * 2);
-      ctx.lineWidth = 34;
-      ctx.strokeStyle = "#ffffff";
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
@@ -122,27 +292,5 @@ export function cardTexture() {
         box(ctx, 64 + g * 186 + d * 36, 330, 22, 22, 11, "#ffffff");
     box(ctx, 64, 424, 250, 26, 13, "#ffffffcc");
     box(ctx, 660, 424, 130, 26, 13, "#ffffffcc");
-  });
-}
-
-/** Paper receipt. */
-export function receiptTexture() {
-  return canvasTexture(420, 720, (ctx) => {
-    box(ctx, 0, 0, 420, 720, 0, "#fbfaf6");
-    box(ctx, 130, 48, 160, 26, 8, "#1b1c20");
-    [140, 196, 252, 308].forEach((y, i) => {
-      box(ctx, 40, y, [170, 130, 190, 110][i], 16, 6, "#8b8f99");
-      box(ctx, 320, y, 60, 16, 6, "#8b8f99");
-    });
-    box(ctx, 40, 372, 340, 4, 2, "#c9ccd3");
-    box(ctx, 40, 404, 110, 26, 8, "#1b1c20");
-    box(ctx, 284, 404, 96, 26, 8, "#1b1c20");
-    let x = 60;
-    let i = 0;
-    while (x < 356) {
-      const w = [4, 8, 3, 6, 10, 4, 5][i++ % 7];
-      box(ctx, x, 500, w, 140, 0, "#1b1c20");
-      x += w + [5, 4, 7, 4, 6][i % 5];
-    }
   });
 }

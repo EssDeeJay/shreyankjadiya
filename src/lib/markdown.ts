@@ -1,6 +1,6 @@
 import { getBlogPosts, type Post } from "@/data/blog";
 import { EDUCATION, HERO, LAYERS, ROLES, SKILLS, SUMMARY } from "@/data/profile";
-import { HOBBY_PROJECTS, PROJECTS } from "@/data/projects";
+import { EXPERIMENTS, PROJECTS } from "@/data/projects";
 import { SITE, absoluteUrl } from "@/lib/site";
 
 /**
@@ -30,9 +30,10 @@ export function profileMarkdown() {
 > ${SITE.description}
 
 - Role: ${SITE.jobTitle}
-- Works at: ${ROLES[0].company}
+- Works at: ${ROLES[0].company}, as ${ROLES[0].title}
 - Location: ${SITE.locationLabel}
 - Website: ${SITE.url}
+- Phone: ${SITE.phone.label}
 - Email: ${SITE.email}
 - LinkedIn: ${SITE.social.linkedin}
 - GitHub: ${SITE.social.github}
@@ -60,14 +61,14 @@ ${ROLES.map(
 
 ${PROJECTS.map(
   (project) =>
-    `### ${project.title}\n\n${project.period}. ${project.url}\n\n${project.text}\n\nBuilt with ${project.tech.join(", ")}.`,
+    `### ${project.title}\n\n${project.status}.${project.link ? ` ${project.link.url}` : ""}\n\n${project.text}\n\n${project.points.map((point) => `- ${point}`).join("\n")}\n\nBuilt with ${project.tech.join(", ")}.`,
 ).join("\n\n")}
 
-## Hobby projects
+## Experiments
 
-${HOBBY_PROJECTS.map(
+${EXPERIMENTS.map(
   (project) =>
-    `- ${project.title} (${project.period}): ${project.text}${project.url ? ` ${project.url}` : ""}`,
+    `- ${project.title}: ${project.text} ${project.tech}.${project.url ? ` ${project.url}` : ""}`,
 ).join("\n")}
 
 ## Skills

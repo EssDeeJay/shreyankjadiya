@@ -1,5 +1,6 @@
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
+import { SmoothScroll } from "@/components/smooth-scroll";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SITE, absoluteUrl } from "@/lib/site";
 import { Analytics } from "@vercel/analytics/next";
@@ -70,6 +71,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           >
             Skip to content
           </a>
+          <SmoothScroll />
           <Header />
           <main id="main">{children}</main>
           <Footer />

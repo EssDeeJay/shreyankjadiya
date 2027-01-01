@@ -1,4 +1,5 @@
 import { SITE } from "@/lib/site";
+import { Mail, Phone } from "lucide-react";
 
 const PROFILES = [
   { href: SITE.social.linkedin, label: "LinkedIn" },
@@ -10,42 +11,35 @@ export function Footer() {
   return (
     <footer id="contact" className="contact">
       <div className="page pb-10 pt-28 lg:pt-44">
-        <h2 className="display-xl">Get in touch</h2>
+        <h2 className="display-xl">Let’s talk</h2>
         <p className="mt-6 max-w-[34rem] text-lead text-soft">
-          Want to chat or discuss a project? Send me a direct email and I’ll
-          respond whenever I can.
+          Have systems that should be talking to each other, or a job nobody
+          should be doing by hand? Call me or send an email.
         </p>
-        <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
-          <a href={`mailto:${SITE.email}`} className="button">
+        <div className="mt-10 flex flex-wrap gap-3">
+          <a href={SITE.phone.href} className="button">
+            <Phone size={19} aria-hidden="true" className="mr-2.5" />
+            <span className="sr-only">Call </span>
+            {SITE.phone.label}
+          </a>
+          <a href={`mailto:${SITE.email}`} className="button button-quiet max-[369px]:px-4 max-[369px]:text-small">
+            <Mail size={19} aria-hidden="true" className="mr-2.5 shrink-0 max-[369px]:hidden" />
+            <span className="sr-only">Email </span>
             {SITE.email}
           </a>
-          <ul className="flex flex-wrap gap-x-7">
-            {PROFILES.map((profile) => (
-              <li key={profile.label}>
-                <a href={profile.href} rel="me noopener" className="ulink inline-flex min-h-[2.75rem] items-center">
-                  {profile.label}
-                </a>
-              </li>
-            ))}
-          </ul>
         </div>
-        <div className="mt-28 flex flex-wrap justify-between gap-x-8 border-t border-line pt-6 text-small text-soft lg:mt-40">
-          <p className="flex min-h-[2.75rem] items-center">
-            © {new Date(SITE.updated).getUTCFullYear()} {SITE.name}, {SITE.locationLabel}
-          </p>
-          <ul className="flex gap-x-6">
-            <li>
-              <a href="/profile.md" className="inline-flex min-h-[2.75rem] items-center hover:text-ink">
-                Plain-text profile
+        <ul className="mt-8 flex flex-wrap gap-x-7">
+          {PROFILES.map((profile) => (
+            <li key={profile.label}>
+              <a href={profile.href} rel="me noopener" className="ulink inline-flex min-h-[2.75rem] items-center">
+                {profile.label}
               </a>
             </li>
-            <li>
-              <a href="/feed.xml" className="inline-flex min-h-[2.75rem] items-center hover:text-ink">
-                RSS
-              </a>
-            </li>
-          </ul>
-        </div>
+          ))}
+        </ul>
+        <p className="mt-24 border-t border-line pt-7 text-small text-soft lg:mt-32">
+          © {new Date(SITE.updated).getUTCFullYear()} {SITE.name}. All rights reserved.
+        </p>
       </div>
     </footer>
   );

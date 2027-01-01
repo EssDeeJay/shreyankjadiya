@@ -14,7 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: SITE.updated,
       images: [
         absoluteUrl(SITE.image.path),
-        ...PROJECTS.map((project) => absoluteUrl(`/projects/${project.slug}.webp`)),
+        ...PROJECTS.flatMap((project) => (project.image ? [absoluteUrl(project.image.src)] : [])),
       ],
     },
     { url: absoluteUrl("/blog"), lastModified: newestPost },

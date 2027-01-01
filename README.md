@@ -1,6 +1,6 @@
 # shreyankjadiya.com
 
-The personal website of [Shreyank Jadiya](https://www.shreyankjadiya.com), a full-stack Shopify Plus developer in Toronto.
+The personal website of [Shreyank Jadiya](https://www.shreyankjadiya.com), a Lead AI Engineer in Toronto who automates and integrates business systems.
 
 Built with Next.js (App Router), TypeScript, Tailwind CSS and three.js. Every page is static. Deployed on Vercel.
 
@@ -29,15 +29,19 @@ The site opens at http://localhost:3000.
 
 | To change | Edit |
 | --- | --- |
-| Name, location, email, social links | `src/lib/site.ts` |
+| Name, title, phone, email, social links | `src/lib/site.ts` |
 | Introduction, the six layers, jobs, education, skills | `src/data/profile.ts` |
-| Projects and hobby projects | `src/data/projects.ts` |
-| Project recordings and stills | `public/projects` |
+| Projects, workflow diagrams and experiments | `src/data/projects.ts` |
+| Project screenshots | `public/projects` |
 | Blog posts | `content/*.mdx` |
 
 The pages, structured data, sitemap, `llms.txt` and markdown versions are all generated from these files. Change a fact once and it changes everywhere.
 
 After editing the profile or projects, update `SITE.updated`. After editing a post, update its `updatedAt` date. These dates go into the sitemap and structured data, so only change them when the content really changes.
+
+### Add a project
+
+Add an entry to `PROJECTS` in `src/data/projects.ts`. Give it an `image` (a screenshot) or a `flow` (a workflow diagram made of nodes and links). A flow needs two positions per node: `wide` for large screens and `tall` for phones.
 
 ### Add a blog post
 

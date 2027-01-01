@@ -35,6 +35,14 @@ export function personNode() {
       height: SITE.image.height,
     },
     email: `mailto:${SITE.email}`,
+    telephone: SITE.phone.schema,
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "Work enquiries",
+      telephone: SITE.phone.schema,
+      email: SITE.email,
+      availableLanguage: "English",
+    },
     jobTitle: SITE.jobTitle,
     description: SITE.description,
     homeLocation: {
@@ -46,10 +54,17 @@ export function personNode() {
         addressCountry: "CA",
       },
     },
+    hasOccupation: {
+      "@type": "Occupation",
+      name: SITE.jobTitle,
+      skills: SKILLS.join(", "),
+      occupationLocation: { "@type": "City", name: SITE.location.city },
+    },
+    // The title he holds at his employer is its own fact.
     worksFor: current && {
-      "@type": "Organization",
-      name: current.company,
-      url: current.url,
+      "@type": "OrganizationRole",
+      roleName: current.title,
+      worksFor: { "@type": "Organization", name: current.company, url: current.url },
     },
     alumniOf: EDUCATION.filter((item) => item.degree).map((item) => ({
       "@type": "CollegeOrUniversity",
@@ -64,9 +79,9 @@ export function personNode() {
       }),
     ),
     knowsAbout: [
-      "Shopify Plus development",
-      "Ecommerce integrations",
-      "Web performance",
+      "Systems integration",
+      "Business process automation",
+      "AI automation",
       ...LAYERS.map((layer) => layer.name),
       ...SKILLS,
     ],
@@ -111,10 +126,10 @@ export function projectListNode() {
       item: {
         "@type": "CreativeWork",
         name: project.title,
-        url: project.url,
+        url: project.link?.url ?? `${SITE.url}/#${project.slug}`,
         description: project.text,
         keywords: project.tech.join(", "),
-        image: absoluteUrl(`/projects/${project.slug}.webp`),
+        ...(project.image && { image: absoluteUrl(project.image.src) }),
         contributor: { "@id": PERSON_ID },
       },
     })),

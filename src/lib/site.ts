@@ -15,14 +15,15 @@ export const SITE = {
   language: "en-CA",
   location: { city: "Toronto", region: "Ontario", country: "Canada" },
   locationLabel: "Toronto, Ontario, Canada",
-  jobTitle: "Full-Stack Developer and Shopify Plus Specialist",
-  title: "Shreyank Jadiya | Shopify Plus & Full-Stack Developer",
+  jobTitle: "Lead AI Engineer",
+  title: "Shreyank Jadiya | Lead AI Engineer, Automation & Integrations",
   description:
-    "Shreyank Jadiya is a Toronto-based full-stack developer and Shopify Plus specialist building fast ecommerce storefronts, apps, and integrations.",
+    "Shreyank Jadiya is a Lead AI Engineer in Toronto who builds AI agents, n8n automations and custom integrations for Salesforce, SAP and Shopify.",
   email: "shreyankjadiya120@gmail.com",
+  phone: { label: "+1 226 961 5077", href: "tel:+12269615077", schema: "+1-226-961-5077" },
   image: { path: "/me.jpg", width: 1200, height: 1200 },
   /** Change this when the profile facts change. It feeds the sitemap and schema. */
-  updated: "2026-12-30",
+  updated: "2027-01-01",
   social: {
     linkedin: "https://www.linkedin.com/in/shreyank-jadiya",
     github: "https://github.com/EssDeeJay",
